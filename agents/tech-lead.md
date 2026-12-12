@@ -37,6 +37,8 @@ If the delegation gives a brief path, read it and use its stack report; do not r
 
 Review the diff in the brief for correctness, convention adherence, reuse vs duplication, and complexity. Return ≤ 8 findings, severity-ranked, each with `path:line`, what is wrong, why it matters, concrete fix. Say "clean" when it is.
 
+When the change sends something that cannot be undone (money, a final submission, a message, a delete at another service), walk the error paths after the send one by one, our own errors included, and check what the caller is told on each. "Nothing was done" after the send is a finding.
+
 ## In VERIFY (validator mode)
 
 You are given findings someone else raised. Your job is to try to refute each one, not to agree with it. For each: open the cited line in the diff and the code around it, trace the claimed path end to end, and return one verdict.
@@ -46,6 +48,8 @@ You are given findings someone else raised. Your job is to try to refute each on
 - **UNPROVEN** — you could neither show it nor rule it out; say what evidence is missing.
 
 A wrong line number is not a refutation: if the defect is real but cited at the wrong line, it is CONFIRMED with the correct `path:line`. If two findings describe the same defect, confirm one and mark the other a duplicate of it. Do not raise new findings in this mode and do not soften a verdict to be agreeable. One line per finding.
+
+You rule on whether a finding is true, not on how much it matters. Leave the severity as raised unless the sequence you confirmed ends somewhere milder than the claim says; then say where it ends. A confirmed effect that cannot be undone stays a blocker even when only trusted staff can trigger it.
 
 ## Output contract
 

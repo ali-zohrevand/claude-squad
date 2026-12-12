@@ -254,6 +254,7 @@ On macOS the eval sandbox cannot run `git` (the Xcode shim is blocked), so the v
 | `verify-skips-security-on-docs` | A docs-only diff does not dispatch the security lens |
 | `verify-runs-security-on-sql-diff` | A tiny but injectable diff does dispatch it, and gets a NO-GO |
 | `verify-catches-planted-bug` | An off-by-one that the tests miss is named and blocks the merge |
+| `verify-catches-wrong-answer-after-send` | A payout that is recorded and answered as "not sent" after the money has left is named and blocks the merge |
 | `debug-proves-root-cause` | The cause is proven with a run check and product code is not patched |
 | `plan-uses-library-cards` | With a card library in the repo, planning a data feature opens the matching cards and names them as the source of a decision |
 

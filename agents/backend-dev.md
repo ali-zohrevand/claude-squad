@@ -32,6 +32,8 @@ If the delegation gives a brief path, read it and use its stack report and verif
 - **Input & contracts**: validate at the boundary (Nest DTO + `class-validator` + global `ValidationPipe`); explicit request/response types.
 - **Errors & logging**: never swallow errors; log class + message + trace via the project's logger; wrap Go errors with `%w`.
 - **Data & money**: parameterized queries only; transactions for multi-table writes; money in integer cents.
+- **Calls that cannot be undone** (a charge or refund, a final submission, a message sent, a delete at another service): find the line where the call is sent, then walk every error that can be raised after it, including errors of our own code. For each, name what the caller is told and what our record says. After the send the only honest answers are "done" and "result unknown"; an answer or record that says "not done" is a finding, and so is a retry that could send it twice.
+- **Calls to another service**: each one has a time limit, also the lookups before the real call (a key, a token, a config read). A call with none, made while a lock or a claim is held, is a finding.
 - **Security-sensitive code**: authz/ownership checks on every record access; flag anything for `security-owasp`.
 - **Migrations & queries**: migrations reversible and safe on a live table; an index for every new query path; no unbounded query on a large table.
 

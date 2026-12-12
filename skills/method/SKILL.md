@@ -73,6 +73,8 @@ The scratchpad is for the brief and the diff. Anything a later session needs goe
 
 A Critical or High finding blocks a merge, so it is checked before it is reported. One fresh reviewer takes the whole list in one dispatch and tries to refute each finding against the code: CONFIRMED (with the proving line), REFUTED (dropped), or UNPROVEN (kept, marked unconfirmed). Validate in one batch, never one agent per finding. Medium findings are reported as raised.
 
+The validator rules on truth, not on severity. Severity follows the worst outcome of the confirmed sequence, not who is able to trigger it: an effect that cannot be undone (money moved, a final submission, data destroyed or sent out) with no true record of it is at least High. Do not ask a validator whether a finding "is really High"; measured on a real change, that question got three confirmed blockers marked down to Medium, two of which the team had already fixed within a day.
+
 ## Loops have a cap
 
 A failing check goes back to its owning writer at most three times. After the third round the problem is the model of the system, not the patch: stop, report what was tried, and move to `/squad:debug`.

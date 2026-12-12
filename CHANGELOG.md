@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.1
+
+Found by running `/squad:verify` blind on a real past change (a 3,000-line feature in a private repository, as it stood before its later fixes) and scoring the report against the fixes that followed.
+
+### Added
+
+- **`backend-dev` and `tech-lead` walk the error paths after a call that cannot be undone** (a charge or refund, a final submission, a message sent, a delete at another service). For each error after the send, including our own, they name what the caller is told and what the record says. "Not done" after the send is a finding.
+- **`backend-dev` checks that each call to another service has a time limit**, also the lookups before the real call. One with no limit, made while a lock or a claim is held, is a finding.
+- Eval `verify-catches-wrong-answer-after-send`: a payout whose record update fails after the money was sent is marked failed and answered as "not sent". With the plugin: named, reproduced and NO-GO in 2 of 2 runs.
+
+### Changed
+
+- **A validator rules on truth, not on severity.** Severity follows the worst outcome of the confirmed sequence: an effect that cannot be undone, with no true record of it, is at least High, whoever is able to trigger it. Asked "is this really High?", a validator marked three confirmed blockers down to Medium.
+
+### Measured
+
+- On the real change, the first run raised the missing time limit only in passing, as one of several slow steps. With the new line, `backend-dev` raised it as its own point with a fix in 2 of 2 re-runs.
+- The same re-runs did not report one later fix of that change: an error of our own after the send would have been answered as "not done". No code path in the reviewed commit could raise such an error after the send, so there was no sequence to report. The squad's rule "no sequence, no finding" held; it does not report hazards that cannot happen yet.
+- Without the plugin, a plain session also found the planted payout bug in 2 of 2 runs. The eval guards against a regression; it does not show that the plugin finds more.
+
 ## 0.6.0
 
 ### Added
