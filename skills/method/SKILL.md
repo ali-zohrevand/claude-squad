@@ -39,6 +39,7 @@ Before fanning out, write ONE file, `squad-brief.md`, to your scratchpad directo
 <files/areas touched; for verify: `git diff --stat` and the diff itself, or a path to it>
 ## Design / ownership        (implement only)
 <agreed approach; owned paths per writer>
+## Design spec               (visible UI only; from ux-designer, with the prototype path; or the path to DESIGN.md)
 ## Acceptance criteria        (when they exist; WHEN <situation> THEN <observable result>)
 ## Lessons that apply         (from docs/squad/lessons.md)
 ## Library cards               (only when a book matches: `<lens>: <absolute card path>`)
@@ -102,6 +103,7 @@ Agents pin a tier by alias: `opus` for design, review, and security; `sonnet` fo
 | tech-lead | stack report (≤ 12 lines), recommended approach, ordered build list, ≤ 3 risks; as validator, one verdict per finding |
 | product-owner | one-line scope, ≤ 6 stories, ≤ 10 acceptance criteria, cut list |
 | frontend-dev / backend-dev | diff plan as a table (file, change, why), ≤ 3 risks; in writer mode the verify output |
+| ux-designer | a prototype it has screenshotted and scored, plus the design spec (job and decision, states table, wide layout, system, behaviour, checks, score), ≤ 500 words; in review ≤ 8 findings |
 | qa | test plan table, ≤ 12 cases; in writer mode (cross-slice tests only) the run output |
 | tester | check table, PASS/FAIL per command, failing lines only |
 | security-owasp | ≤ 8 findings, each with severity, `path:line`, attack path, fix; or "clean" |

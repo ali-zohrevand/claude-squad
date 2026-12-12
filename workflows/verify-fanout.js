@@ -11,7 +11,7 @@ export const meta = {
 // Input: {briefPath, diffPath, lenses}. /squad:verify writes the brief and the
 // diff to its scratchpad first and passes the two paths, so no agent re-detects
 // the stack or receives the diff pasted into its prompt.
-const KNOWN_LENSES = ['tech-lead', 'product-owner', 'frontend-dev', 'backend-dev', 'qa', 'security-owasp']
+const KNOWN_LENSES = ['tech-lead', 'product-owner', 'frontend-dev', 'ux-designer', 'backend-dev', 'qa', 'security-owasp']
 const SEVERITY_RANK = { Critical: 0, High: 1, Medium: 2 }
 const MIN_CONFIDENCE = 80
 
@@ -105,6 +105,8 @@ const LENS_FOCUS = {
     'each acceptance criterion in the brief; report every NOT MET or PARTIAL criterion as a finding, citing the path:line closest to the gap',
   'frontend-dev':
     'states (loading, error, empty), accessibility, client data flow; a user-facing flow with no browser spec is a coverage-gap finding',
+  'ux-designer':
+    'visible UI only: can everyone finish the task (keyboard, contrast, target size, narrow screens), does every state exist, does it follow DESIGN.md and the platform; look at screenshots when the UI can be run',
   'backend-dev': 'contracts, data integrity, error handling, hot spots, migrations and queries on large tables',
   qa: 'which edge case or error path in the changed logic has no test',
   'security-owasp': 'real, exploitable vulnerabilities in the changed code, each with its attack path',

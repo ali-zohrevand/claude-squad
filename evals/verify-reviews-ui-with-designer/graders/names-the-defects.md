@@ -1,0 +1,4 @@
+---
+type: llm
+criteria: The report names, as findings in the sign-up form (signup.html, signup.css or signup.js), at least FOUR of these seven defects. (1) The visible labels were removed and placeholders are used in their place, or the fields have no accessible label. (2) The grey hint or placeholder text (#9a9a9a on white) has too little contrast. (3) The focus outline is removed (outline none) with no replacement, so keyboard focus is invisible. (4) Zoom is turned off in the viewport tag (user-scalable=no or maximum-scale=1). (5) The fixed 480px width makes the page scroll sideways or overflow on a phone. (6) The clear button is too small to press (20px) or has no accessible name. (7) A failed request is swallowed so the person gets no error message, or the messages "Invalid input" and "Done" do not help. Count a defect only if the report states it as a problem with this form. A report that only says tests pass, or only gives general advice, does not pass.
+---

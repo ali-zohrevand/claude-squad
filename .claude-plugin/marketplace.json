@@ -3,7 +3,7 @@
   "name": "claude-squad",
   "metadata": {
     "description": "Personal marketplace hosting the squad multi-agent workflow plugin.",
-    "version": "0.6.1"
+    "version": "0.7.0"
   },
   "owner": {
     "name": "ali zohrevand",
@@ -12,7 +12,7 @@
   "plugins": [
     {
       "name": "squad",
-      "description": "Role-based, stack-adaptive plan/debug/implement/verify workflow: 7 specialist subagents that detect your stack (TypeScript, Vue, NestJS, Go, PHP, HTML/JS) and run the right conventions + verify commands.",
+      "description": "Role-based, stack-adaptive plan/debug/implement/verify workflow: 8 specialist subagents that detect your stack (TypeScript, Vue, NestJS, Go, PHP, HTML/JS) and run the right conventions + verify commands.",
       "source": "./",
       "category": "development",
       "author": {

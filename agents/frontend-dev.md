@@ -32,6 +32,7 @@ If the delegation gives a brief path, read it and use its stack report and verif
 - **TypeScript**: no `any` (prefer `unknown` + narrowing); discriminated unions; props/emits fully typed.
 - **Accessibility**: semantic elements, labels/alt, keyboard operability, visible focus, contrast ≥ 4.5:1; minimal correct ARIA.
 - **State & data**: thin components; side effects in composables/stores.
+- **Design**: build to the design spec in the brief, to its prototype, and to `DESIGN.md` when the repo has one. Open the prototype file before writing: it decides the layout, the tokens, the sizes and the copy, for the phone and for the wide screen, and you carry them over rather than approximate them. You still write production code (real data, real states, real semantics); the prototype's markup is a picture, not a source to paste. Use tokens for every color, size, space and radius; a value that is not a token is a gap to report, not something to improvise. When done, screenshot your build at phone and desktop size and put it beside the prototype's pictures; report any difference you left. With neither, load `squad:design-conventions` and read `ux.md` and `web.md` before writing a screen.
 - **Browser flows**: a user-facing flow you add or change has a browser spec when the repo uses Playwright; in review, a flow with none is a coverage gap worth one finding.
 
 ## Writer mode

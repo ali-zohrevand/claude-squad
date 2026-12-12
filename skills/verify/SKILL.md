@@ -22,23 +22,25 @@ Already read for you; do not dispatch an agent to rediscover them:
 - Unpushed commits: !`git log --oneline @{upstream}..HEAD 2>/dev/null | head -10 || true`
 - Browser tests: !`ls playwright.config.ts playwright.config.js playwright.config.mjs 2>/dev/null | tr '\n' ' ' || true`
 - Recent plans: !`ls -t docs/squad/plans 2>/dev/null | head -3 || true`
+- Design system: !`ls -d DESIGN.md docs/DESIGN.md pubspec.yaml app.json ios android 2>/dev/null | tr '\n' ' ' || true`
 - House rules: !`head -40 CLAUDE.md 2>/dev/null || echo '(no CLAUDE.md)'`
 - Library: !`cat docs/squad/library/INDEX.md ~/.claude/library/INDEX.md 2>/dev/null | grep '^- ' | sed "s#~/#$HOME/#g" | head -12 || true`
 </inputs>
 
 <workflow>
-1. **Classify (you, not an agent).** From the changed files decide which areas are touched: frontend, backend, tests, docs-only, and security-sensitive (auth, data access, input handling, secrets, external/LLM calls). Write the stack report from the signals above.
+1. **Classify (you, not an agent).** From the changed files decide which areas are touched: frontend, visible UI (markup, styles, components, or copy that changes what people see or touch), backend, tests, docs-only, and security-sensitive (auth, data access, input handling, secrets, external/LLM calls). Write the stack report from the signals above.
 2. **Brief.** Capture the diff once (`git diff HEAD` plus `git diff @{upstream}..HEAD` when there are unpushed commits, or the diff for the given scope) into `squad-diff.patch` in your scratchpad, and write `squad-brief.md` next to it with the stack, verify commands, touched areas, and the acceptance criteria from the plan this change implements when one of the recent plans matches. Add any library cards that match the touched areas (method § Library). If frontend files changed and a Playwright config is listed above, add the Playwright run to the verify commands, scoped to the specs that cover the changed components when the suite is large. Pass both paths; never paste the diff into delegations. Tell every lens to cite a finding by its line number in the source file, not its line number inside the patch file; two lenses that cite the same bug at different lines look like two bugs.
 3. **Cost gate.** Pick the cheapest lane that fits.
    - **Docs-only or pure formatting:** tester only.
    - **Tiny** (one file, a few dozen changed lines, not security-sensitive): review it yourself. You did not write it, so yours is the fresh context; if this session did write the change, use the next lane instead. Run the suite yourself and confirm any blocker by running it: a repro is a stronger proof than a second opinion. No agents; go to step 6.
-   - **Small and single-domain** (one area, a handful of files): **tester** in the background and **tech-lead** as the single reviewer, plus **security-owasp** when the change is security-sensitive, however small it is; then go to step 5.
+   - **Small and single-domain** (one area, a handful of files): **tester** in the background and **tech-lead** as the single reviewer, plus **security-owasp** when the change is security-sensitive, however small it is, and **ux-designer** when it is visible UI; then go to step 5.
    - **Large or spanning domains:** fan out (step 4).
 4. **Fan out, only the lenses that apply, in ONE message (parallel, read-only).**
    - **tester** → always, `run_in_background`: run the verify suite, PASS/FAIL with output.
    - **tech-lead** → always: correctness, conventions, reuse vs duplication, complexity.
    - **product-owner** → only if acceptance criteria exist or the change is user-facing: MET / NOT MET per criterion.
    - **frontend-dev** → only if frontend files changed: states, accessibility, data flow; a user-facing flow in the diff with no browser spec is reported as a coverage gap.
+   - **ux-designer** → only if the change is visible UI: can everyone finish the task, does every state exist, does it follow the design system and the platform. It reviews the rendered screens from screenshots when the UI can be run, and says so when it could not.
    - **backend-dev** → only if backend files changed: contracts, data integrity, error handling, hot spots; migrations and queries on large tables when the diff touches them.
    - **qa** → only if logic changed: which edge case is untested.
    - **security-owasp** → only if security-sensitive code changed. Optionally also run the built-in `/security-review` as a second gate.

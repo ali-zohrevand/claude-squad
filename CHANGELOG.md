@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+
+- **`ux-designer`**, an eighth agent: a product designer for the web and for native iOS and Android. It designs by making. It builds a throwaway prototype with the real content and every state, screenshots it at phone and desktop size, scores the pictures, fixes the lowest lines and shoots again; then it hands the writer the prototype (how it looks) and a short spec (how it behaves). In review it looks at the built screens and compares them with the prototype. It never edits product code.
+- **`design-conventions` skill**: the rules the designer applies and `frontend-dev` builds to. `ux.md` (one job per screen, every state, forms, copy), `craft.md` (what lifts a screen from correct to good, patterns by kind of screen, and a nine-line bar scored from a screenshot), `visual.md`, `web.md` (WCAG 2.2 AA with criterion numbers, Core Web Vitals), `mobile.md` (iOS and Android), `design-md.md` (the `DESIGN.md` format), `review.md`, and `scripts/shoot.mjs` (screenshots at exact sizes with the browser already on the machine, one contact sheet per size). Written from the primary standards and from published design practice; sources are credited in the skill and none of their text is copied.
+- **`DESIGN.md`** at the repo root is the law for colors, type, spacing and components. Where a repo has no design system, the designer founds one and proposes the file.
+- Eval `verify-reviews-ui-with-designer`: a sign-up form restyle with seven planted defects. With the plugin: designer dispatched, at least four defects named, contrast measured and NO-GO in 2 of 2 runs (score 1.00 against 0.67 without).
+
+### Changed
+
+- **`/squad:plan`, `/squad:implement`, `/squad:verify`** dispatch the designer when a change adds or reshapes something people see, and never otherwise. In implement a new screen is not the fast lane, the designer runs before the writer, and its review of the built screen is part of the gate. The orchestrator asks for the design and does not tell the designer to match a thin style or to keep it short.
+- **`frontend-dev`** builds to the prototype and the spec, uses tokens for every value, and puts its build beside the prototype's pictures before reporting.
+
+### Measured
+
+- The same page was built three times ([experiments/designer-before-after](experiments/designer-before-after/README.md)). The first version of the designer wrote a correct text spec without looking at a screen, and the built page was no better than the one built with no designer. That version was not shipped.
+- With the rules above, the built page is plainly better on the phone, on the laptop and in every state. It cost $6.57 and 18 minutes against $1.30 and 6.6 minutes with no designer, one run each. About half of the cost was the designer.
+- The designer alone costs $1.15 to $1.34 and about four minutes per screen (three runs, two products).
+- Changed after the measured build: contact sheets in place of single pictures, and a budget of one design review and one re-check. With sheets the designer opened 6 pictures in a run where it had opened one per state before; that run alone was not cheaper ($1.34), and the effect on a full build is not measured.
+
 ## 0.6.1
 
 Found by running `/squad:verify` blind on a real past change (a 3,000-line feature in a private repository, as it stood before its later fixes) and scoring the report against the fixes that followed.

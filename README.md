@@ -26,6 +26,7 @@ Then reload Claude Code (Command Palette → "Developer: Reload Window"). Full d
 - [Examples](#examples)
 - [The agents](#the-agents)
 - [Stack conventions](#stack-conventions)
+- [Design conventions](#design-conventions)
 - [Design principles](#design-principles)
 - [Composes with](#composes-with)
 - [Per-project customization](#per-project-customization)
@@ -83,13 +84,14 @@ Typical loop: `/squad:plan` → review the written plan → `/squad:implement` �
 
 ## The agents
 
-Seven specialist subagents (in `agents/`). Each has a focused persona, a least-privilege tool set, a turn cap, and a strict output cap. Each reads the phase's **brief** (one file the orchestrator writes once) instead of re-detecting the stack; only when no brief is given does it detect the stack and load `squad:stack-conventions` itself. Read-only by default; the writer agents only edit during `implement`, and only the paths they own.
+Eight specialist subagents (in `agents/`). Each has a focused persona, a least-privilege tool set, a turn cap, and a strict output cap. Each reads the phase's **brief** (one file the orchestrator writes once) instead of re-detecting the stack; only when no brief is given does it detect the stack and load `squad:stack-conventions` itself. Read-only by default; the writer agents only edit during `implement`, and only the paths they own.
 
 | Agent | Model / effort | Max turns | Tools | Responsibility |
 |---|---|---|---|---|
 | `product-owner` | sonnet / medium | 20 | Read, Grep, Glob, WebFetch, WebSearch, Skill | Stories, acceptance criteria, cut list; benchmark only for novel user-facing features |
 | `tech-lead` | opus / high | 30 | Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill | Architecture anchored to real paths, directions, build list, file ownership, risk; single reviewer for small diffs; fresh **validator** that tries to refute blocking findings. Keeps a project memory of the stack report |
 | `frontend-dev` | sonnet / medium | 40 | Read, Grep, Glob, Edit, Write, Bash, Skill | Vue / TS / HTML-JS UI, state (Pinia), a11y; writer for FE-owned paths |
+| `ux-designer` | opus / high | 60 | Read, Grep, Glob, Bash, Write, Edit, Skill | Product designer for web and native mobile: flows, every screen state, layout, visual system, accessibility, copy. Designs by making: builds a throwaway prototype, screenshots it, scores it and fixes it, then hands the prototype and a spec to the writer. Reviews the rendered UI from screenshots, writes `DESIGN.md`. Never edits product code |
 | `backend-dev` | sonnet / medium | 40 | Read, Grep, Glob, Edit, Write, Bash, Skill | NestJS / Go / PHP / Node APIs, data layer, logic; writer for BE-owned paths |
 | `qa` | sonnet / medium | 30 | Read, Grep, Glob, Edit, Write, Bash, Skill | Test plan mapped to acceptance criteria; writes the end-to-end tests for criteria that cross slices. The writers test their own slices ([why](experiments/qa-split/README.md)) |
 | `tester` | haiku | 20 | Read, Grep, Glob, Bash, Skill | Runs lint/typecheck/test/build (and Playwright specs when the repo has them) in the background, takes the baseline run, reproduces bugs, bisects regressions, reports pass/fail with output |
@@ -117,6 +119,31 @@ The `stack-conventions` skill (`skills/stack-conventions/`) holds the idiomatic 
 | HTML / JS | `eslint .` · `prettier --check .` · `node --test` / `vitest run` · `npx axe <url>` · `npx html-validate` |
 
 Polyglot repos (e.g. Vue front + Go back) load multiple files automatically.
+
+---
+
+## Design conventions
+
+The `design-conventions` skill (`skills/design-conventions/`) holds the UI and UX rules the `ux-designer` applies and `frontend-dev` builds to. Most are checks with numbers that keep a screen from being wrong; `craft.md` is the bar above them, scored from a screenshot. Each file is short so an agent reads only what the task needs.
+
+| File | What it covers |
+|---|---|
+| `ux.md` | one job per screen, every state (first use, loading, empty, partial, error, success, offline, no permission), actions, forms, navigation, interface copy |
+| `craft.md` | what lifts a screen from correct to good: design the decision before the layout, patterns by kind of screen (choose and buy, form, list, dashboard, detail, first run, settings), looks that are decided and not defaulted, phone and wide as two layouts, and a nine-line bar scored 1 to 5 |
+| `visual.md` | hierarchy, type scale, color by job, spacing scale, motion, and the marks of a generated page |
+| `web.md` | WCAG 2.2 AA with the criterion numbers, semantic structure, responsive layout, forms, Core Web Vitals, themes |
+| `mobile.md` | native iOS and Android: touch targets, text size settings, safe areas, navigation, back, sheets, and where the two platforms differ |
+| `design-md.md` | the `DESIGN.md` format (Google Labs' open spec): how to read one and how to write one |
+| `review.md` | how to review a built screen: take screenshots at phone and desktop size, walk the task, check in a fixed order, report with the value that fixes it |
+| `scripts/shoot.mjs` | screenshots at exact phone and desktop sizes with the browser already on the machine; reports sideways scroll and page errors |
+
+**When the designer runs.** Only when a change adds or reshapes something people see or touch. In `/squad:plan` it designs the screen. In `/squad:implement` it designs the screen when the plan has no design, `frontend-dev` builds to the prototype and the spec, and the designer then looks at the result. In `/squad:verify` it reviews visible-UI changes from screenshots. A backend change, or a logic change behind an unchanged screen, never dispatches it.
+
+**How it designs.** It does not hand over a description. It builds one self-contained HTML prototype in the scratchpad with the real content and every state, screenshots it at 390 and 1280 px wide, scores the pictures on the nine lines of `craft.md`, fixes the lowest lines and shoots again, for up to three rounds. The writer gets the prototype (how it looks) and a short spec (how it behaves). The designer alone costs $1.15 to $1.34 and about four minutes per screen (three runs); a full build with it cost about five times a build without, in the one comparison run. It is the difference between a page that passes its checks and one somebody designed: see [experiments/designer-before-after/README.md](experiments/designer-before-after/README.md).
+
+**`DESIGN.md`.** A `DESIGN.md` at the repo root is treated as the law for colors, type, spacing and components: the designer designs with its tokens, the writer uses nothing else, and a value outside it is a review finding. With none, tokens and components used across several screens are the system. A few default rules are not a system: there the designer founds one, writes it down as a proposed `DESIGN.md`, and the writer adds it to the repo with the screen.
+
+**Where the rules come from.** Written for this plugin from the primary standards (W3C WCAG 2.2, Apple Human Interface Guidelines, Material Design 3 and the Android developer guides, web.dev) and from published work of people who design for a living: Vercel's Web Interface Guidelines, Impeccable by Paul Bakaus, Anthropic's frontend-design skill, UI UX Pro Max, Emil Kowalski's design skills, Taste Skill and Nielsen's usability heuristics. None of their text is copied. Your project's `CLAUDE.md` and `DESIGN.md` override anything here.
 
 ---
 
@@ -213,13 +240,14 @@ Keep book text out of public repos: cards in your own words are yours to share, 
 
 ```text
 .claude-plugin/   plugin.json + marketplace.json
-agents/           7 role subagents
+agents/           8 role subagents
 skills/plan|debug|implement|verify/   4 phase orchestrators, each with goal / principles / inputs / workflow / delivery / verification blocks
 skills/method/    the shared working method: principles, fast lane, brief format, durable plans and lessons, validation, model and token rules, output caps
 skills/stack-conventions/   SKILL.md + typescript, vue, nestjs, go, php, html-js
+skills/design-conventions/  SKILL.md + ux, craft, visual, web, mobile, design-md, review, scripts/shoot.mjs
 workflows/        verify-fanout.js, the verify fan-out as a Workflow script (opt-in)
 tests/            stub-based test for the workflow's merge and validation logic
-experiments/      measured design decisions (qa-split: who writes the tests; library-cards: do reference cards help), with their scorers and raw numbers
+experiments/      measured design decisions (qa-split: who writes the tests; library-cards: do reference cards help; designer-before-after: does the designer make the screen better), with their scorers and raw numbers
 evals/            `claude plugin eval` cases: cost discipline, planted-bug catch, security dispatch, root-cause proof, plan anchoring
 ```
 
@@ -255,6 +283,7 @@ On macOS the eval sandbox cannot run `git` (the Xcode shim is blocked), so the v
 | `verify-runs-security-on-sql-diff` | A tiny but injectable diff does dispatch it, and gets a NO-GO |
 | `verify-catches-planted-bug` | An off-by-one that the tests miss is named and blocks the merge |
 | `verify-catches-wrong-answer-after-send` | A payout that is recorded and answered as "not sent" after the money has left is named and blocks the merge |
+| `verify-reviews-ui-with-designer` | A restyled sign-up form with green tests and seven usability defects goes to the designer lens and gets a NO-GO |
 | `debug-proves-root-cause` | The cause is proven with a run check and product code is not patched |
 | `plan-uses-library-cards` | With a card library in the repo, planning a data feature opens the matching cards and names them as the source of a decision |
 

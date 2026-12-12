@@ -19,6 +19,7 @@ Stack signals (already read for you; do not dispatch an agent to rediscover them
 - Manifests present: !`ls package.json go.mod composer.json nest-cli.json vite.config.ts vite.config.js phpstan.neon .golangci.yml pyproject.toml 2>/dev/null | tr '\n' ' ' || true`
 - package.json deps: !`node -e "try{const p=require('./package.json');console.log(Object.keys({...p.dependencies,...p.devDependencies}).join(' '))}catch(e){console.log('(none)')}" 2>/dev/null || echo '(none)'`
 - Scripts: !`node -e "try{console.log(Object.keys(require('./package.json').scripts||{}).join(' '))}catch(e){}" 2>/dev/null || true`
+- Design system: !`ls -d DESIGN.md docs/DESIGN.md pubspec.yaml app.json ios android 2>/dev/null | tr '\n' ' ' || true`
 - House rules (CLAUDE.md, first 60 lines): !`head -60 CLAUDE.md 2>/dev/null || echo '(no CLAUDE.md)'`
 - Lessons from earlier phases: !`tail -15 docs/squad/lessons.md 2>/dev/null || echo '(none yet)'`
 - Library: !`cat docs/squad/library/INDEX.md ~/.claude/library/INDEX.md 2>/dev/null | grep '^- ' | sed "s#~/#$HOME/#g" | head -12 || true`
@@ -32,15 +33,16 @@ Stack signals (already read for you; do not dispatch an agent to rediscover them
 4. **Fan out, only the lenses that apply, in ONE message (parallel, read-only).**
    - **product-owner** → stories, acceptance criteria as WHEN/THEN, cut list. Benchmark only if user-facing and novel.
    - **tech-lead** → approach anchored to real paths, directions table for any fork, build list with file ownership, risks.
+   - **ux-designer** → only if the feature adds or reshapes a screen or a flow that people use: the design spec and a prototype it has built and looked at (job and decision, every state, the phone and the wide layout, the system, checks). Ask for the design; do not tell it to match a thin current style or to keep it short. Not for a change no one will see.
    - **frontend-dev** → only if there is UI work. **backend-dev** → only if there is server/data work.
    - **qa** → test strategy mapping each acceptance criterion to a case.
-   A small, single-domain feature needs tech-lead + qa, not five agents. For a design fork the first pass cannot settle, re-dispatch tech-lead once with the Agent tool's `model: fable` override rather than adding lenses.
+   A small, single-domain feature needs tech-lead + qa, not five agents; a new screen always includes ux-designer, because a plan that does not say what the person sees leaves the writer to invent it. For a design fork the first pass cannot settle, re-dispatch tech-lead once with the Agent tool's `model: fable` override rather than adding lenses.
 5. **Synthesize.** Reconcile PO scope with TL design; surface conflicts, do not bury them. An unknown that would change the goal is written as `[NEEDS CLARIFICATION: <question>]` under open questions, never guessed. When `superpowers:writing-plans` is installed, borrow its task granularity (small steps with exact paths and commands); the sections, the save path, and the handoff are the ones defined here.
 6. **Save.** Write the plan to `docs/squad/plans/<today>-<short-slug>.md`, or to the plans directory `CLAUDE.md` names. Never leave it only in the scratchpad: `/squad:implement` reads it in a later session.
 </workflow>
 
 <delivery>
-The plan document contains, in order: one-sentence idea and user outcome · stack report · **Directions** (2 or 3 side by side, winner marked, why; for a fast-lane plan one line saying there was no real fork) · approach with file-level changes citing existing code by path · build list with ownership and sequential/independent marks · acceptance criteria (WHEN/THEN) · test strategy · exact verification commands · **Decisions** (one line each) · open questions for a human.
+The plan document contains, in order: one-sentence idea and user outcome · stack report · **Directions** (2 or 3 side by side, winner marked, why; for a fast-lane plan one line saying there was no real fork) · approach with file-level changes citing existing code by path · the **design spec** when ux-designer wrote one, with the prototype and its screenshots copied next to the plan so they outlive the session · build list with ownership and sequential/independent marks · acceptance criteria (WHEN/THEN) · test strategy · exact verification commands · **Decisions** (one line each) · open questions for a human.
 
 Your reply carries the plan's path, the chosen direction, the **Decisions** list, and the open questions, so the plan can be approved without opening the file. If the plan will be shared with a team, offer to publish it as an Artifact page.
 </delivery>
