@@ -21,11 +21,12 @@ Load `squad:method` once and follow it. Every claim has a source: a log line, a 
 - Working tree: !`git status --short 2>/dev/null | head -20 || true`
 - House rules: !`head -40 CLAUDE.md 2>/dev/null || echo '(no CLAUDE.md)'`
 - Lessons from earlier phases: !`tail -15 docs/squad/lessons.md 2>/dev/null || echo '(none yet)'`
+- Library: !`cat docs/squad/library/INDEX.md ~/.claude/library/INDEX.md 2>/dev/null | grep '^- ' | sed "s#~/#$HOME/#g" | head -12 || true`
 </inputs>
 
 <workflow>
 1. **Fast lane.** If the failure output points at one line and the cause is visible on reading it, confirm it with one check you run and report: no fan-out. Otherwise continue. When `superpowers:systematic-debugging` is installed it is the spine (reproduce → isolate → hypothesize → test → confirm); the steps below are that discipline either way.
-2. **Brief.** Write the stack report yourself from the signals above. Write `squad-brief.md` to your scratchpad: stack, verify commands, the symptom in the reporter's words, recent commits, what has already been ruled out, and how many fixes have already been tried.
+2. **Brief.** Write the stack report yourself from the signals above. Write `squad-brief.md` to your scratchpad: stack, verify commands, the symptom in the reporter's words, recent commits, what has already been ruled out, and how many fixes have already been tried. If the symptom matches a library book (method § Library), name the matching cards: their Symptoms lists are ready-made hypotheses.
 3. **Reproduce first.** Dispatch **tester** with the brief path to produce a minimal reliable repro and name the **repro check**: one command whose output flips when the bug is fixed. If it cannot reproduce, gather the missing facts before going further. Append the repro to the brief.
    - **A dirty working tree is a suspect.** Compare the uncommitted changes above against the symptom before theorizing.
    - **Regression (it worked before)?** Have tester run `git bisect run <repro check>` between the last known-good ref and HEAD before anyone forms a hypothesis; the culprit commit is cheaper than four opinions. Bisect needs a clean tree: stash or use a worktree, and never discard the user's changes.

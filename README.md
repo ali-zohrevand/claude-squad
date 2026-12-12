@@ -29,6 +29,7 @@ Then reload Claude Code (Command Palette → "Developer: Reload Window"). Full d
 - [Design principles](#design-principles)
 - [Composes with](#composes-with)
 - [Per-project customization](#per-project-customization)
+- [Reference library](#reference-library)
 - [Layout](#layout)
 - [Updating / developing](#updating--developing)
 - [Troubleshooting](#troubleshooting)
@@ -184,6 +185,30 @@ Declare your stack and house rules in the project's `CLAUDE.md`. The `tech-lead`
 
 ---
 
+## Reference library
+
+The squad can use your own reference cards: short notes distilled from books or team standards. It ships none; you bring them.
+
+A library is a folder, `docs/squad/library/` in a repo (shared with the team) or `~/.claude/library/` (yours, every project):
+
+```text
+INDEX.md                 one line per book:  - <name> · <topics it covers> · <path to BOOK.md>
+<book>/BOOK.md           one line per card:  - cards/<file>.md · <title> · <use when ...>
+<book>/cards/<file>.md   about 400 words: "Use when", then Decide / Check / Symptoms lists
+<book>/sections/...      optional full text a card can point into
+```
+
+How it is used, and what it costs:
+
+- Every phase loads only the `- ` lines of `INDEX.md`, about 40 words per book. A task that matches no book, a fast-lane change and a docs-only change read nothing else.
+- When a book matches, the orchestrator reads `BOOK.md`, picks at most 3 cards, and names them in the brief next to the lens that should read each one. No agent reads a card that was not named for it.
+- A card says what to check; it is not evidence. A finding that came from a card still needs `path:line` and the sequence of events that goes wrong, so cards do not turn into "consider X" noise.
+- Full text is opened one heading at a time, and only when a card cannot settle the question.
+
+Keep book text out of public repos: cards in your own words are yours to share, a publisher's text is not. Whether cards change what the squad catches is measured in [experiments/library-cards](experiments/library-cards/README.md).
+
+---
+
 ## Layout
 
 ```text
@@ -194,7 +219,7 @@ skills/method/    the shared working method: principles, fast lane, brief format
 skills/stack-conventions/   SKILL.md + typescript, vue, nestjs, go, php, html-js
 workflows/        verify-fanout.js, the verify fan-out as a Workflow script (opt-in)
 tests/            stub-based test for the workflow's merge and validation logic
-experiments/      measured design decisions (qa-split: who writes the tests), with their scorer and raw numbers
+experiments/      measured design decisions (qa-split: who writes the tests; library-cards: do reference cards help), with their scorers and raw numbers
 evals/            `claude plugin eval` cases: cost discipline, planted-bug catch, security dispatch, root-cause proof, plan anchoring
 ```
 
@@ -230,6 +255,7 @@ On macOS the eval sandbox cannot run `git` (the Xcode shim is blocked), so the v
 | `verify-runs-security-on-sql-diff` | A tiny but injectable diff does dispatch it, and gets a NO-GO |
 | `verify-catches-planted-bug` | An off-by-one that the tests miss is named and blocks the merge |
 | `debug-proves-root-cause` | The cause is proven with a run check and product code is not patched |
+| `plan-uses-library-cards` | With a card library in the repo, planning a data feature opens the matching cards and names them as the source of a decision |
 
 > Note: if `/plugin update` reports "Plugin not found" after a `marketplace update`, do a clean cycle: `claude plugin uninstall squad && claude plugin install squad@claude-squad`.
 

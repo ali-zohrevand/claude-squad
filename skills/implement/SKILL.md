@@ -20,10 +20,11 @@ Load `squad:method` once and follow it. **Never run two writer agents at once**;
 - Branch / tree: !`git branch --show-current 2>/dev/null || echo '(not a git repo)'`, !`git status --short 2>/dev/null | wc -l | tr -d ' ' || echo '?'` changed files
 - House rules: !`head -40 CLAUDE.md 2>/dev/null || echo '(no CLAUDE.md)'`
 - Lessons from earlier phases: !`tail -15 docs/squad/lessons.md 2>/dev/null || echo '(none yet)'`
+- Library: !`cat docs/squad/library/INDEX.md ~/.claude/library/INDEX.md 2>/dev/null | grep '^- ' | sed "s#~/#$HOME/#g" | head -12 || true`
 </inputs>
 
 <workflow>
-1. **Brief.** If `$ARGUMENTS` is a plan file, read it. Write the stack report yourself from the signals above. Write `squad-brief.md` to your scratchpad: stack, verify commands, the agreed design, acceptance criteria (WHEN/THEN), a first draft of file ownership, and any lesson above that applies. Pass its path to every agent.
+1. **Brief.** If `$ARGUMENTS` is a plan file, read it. Write the stack report yourself from the signals above. Write `squad-brief.md` to your scratchpad: stack, verify commands, the agreed design, acceptance criteria (WHEN/THEN), a first draft of file ownership, any lesson above that applies, and any library cards that match (method § Library). Pass its path to every agent.
 2. **Fast lane.** If the change is trivial (one writer's domain, a handful of lines, no new interface, nothing touching auth or data): skip steps 3 and 5. The one owning writer writes the failing test and then the change. Continue from step 7.
 3. **Ownership.** Dispatch **tech-lead** with the brief path to confirm the approach (reuse over new code) and return **non-overlapping file ownership** per writer plus an ordered build list. Skip this when the plan already carries ownership and a build list; a plan from `/squad:plan` does.
 4. **Workspace and baseline.** Work on a branch, never the default one. For anything non-trivial use a git worktree so the main checkout stays clean (`superpowers:using-git-worktrees` when installed, otherwise the native worktree tool or `git worktree add`). Before the first edit, dispatch **tester** in the background for a baseline run, so a failure that was already there is not blamed on this change.

@@ -41,11 +41,24 @@ Before fanning out, write ONE file, `squad-brief.md`, to your scratchpad directo
 <agreed approach; owned paths per writer>
 ## Acceptance criteria        (when they exist; WHEN <situation> THEN <observable result>)
 ## Lessons that apply         (from docs/squad/lessons.md)
+## Library cards               (only when a book matches: `<lens>: <absolute card path>`)
 ## Decisions
 - ...
 ```
 
 Each delegation is the brief path plus four short lines: the **objective**, the **output format**, which **tools or commands** to use, and the **boundary** (read-only, or the owned paths). Agents: if a brief path is given, read it and skip stack detection and skill loading. Only re-detect when there is no brief.
+
+## Library (reference cards, optional)
+
+A library is a folder of book cards: `docs/squad/library/` in the repo, or `~/.claude/library/` for the user. The phase's injected context lists its books, one line each with the topics the book covers. Skip this section when there is no library, when no book's topics match the task, and in any lane with no agents (fast lane, verify's docs-only and tiny lanes): measured on small diffs, cards there added cost and caught nothing extra.
+
+When a book matches:
+
+1. Read that book's `BOOK.md` (one line per card) and pick at most 3 cards whose "use when" matches the scope.
+2. List them in the brief under **Library cards**, each next to the one or two lenses that should read it. An agent reads only the cards named for it, before forming its view.
+3. A card is a prompt for what to check, not evidence. A finding that came from a card still needs `path:line` and the sequence that goes wrong: who does what, in what order, and the wrong result. "Consider X" with no sequence is not reported.
+4. Follow a card's pointer into `sections/` only when the card cannot settle the question, and read only the pointed heading (grep it, then read about 80 lines). Never read a whole chapter: one is about 30,000 tokens.
+5. When a card decided something, cite it in the Decisions line or the finding: `(DDIA 2e ch 8)`.
 
 ## Durable artifacts (what outlives the session)
 

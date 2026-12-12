@@ -21,13 +21,14 @@ Stack signals (already read for you; do not dispatch an agent to rediscover them
 - Scripts: !`node -e "try{console.log(Object.keys(require('./package.json').scripts||{}).join(' '))}catch(e){}" 2>/dev/null || true`
 - House rules (CLAUDE.md, first 60 lines): !`head -60 CLAUDE.md 2>/dev/null || echo '(no CLAUDE.md)'`
 - Lessons from earlier phases: !`tail -15 docs/squad/lessons.md 2>/dev/null || echo '(none yet)'`
+- Library: !`cat docs/squad/library/INDEX.md ~/.claude/library/INDEX.md 2>/dev/null | grep '^- ' | sed "s#~/#$HOME/#g" | head -12 || true`
 - Today: !`date +%F 2>/dev/null || echo unknown`
 </inputs>
 
 <workflow>
 1. **Fast lane.** If the change is trivial (one file or a copy of a pattern already in the repo, no new interface, nothing touching auth or data), write the plan yourself from the signals above: no agents. Go to step 5 and log the call under Decisions.
 2. **Intent (open-ended requests only).** If the request is vague, settle the one-sentence idea and the user outcome first (`superpowers:brainstorming` when installed). Skip for a well-specified change.
-3. **Brief.** From the stack signals, write the stack report yourself (languages, frameworks, key dirs, verify commands from the repo's scripts, else from `squad:stack-conventions`). Write `squad-brief.md` to your scratchpad with the stack, the request, the one question the feature answers, and any lesson above that applies. Pass its path to every agent.
+3. **Brief.** From the stack signals, write the stack report yourself (languages, frameworks, key dirs, verify commands from the repo's scripts, else from `squad:stack-conventions`). Write `squad-brief.md` to your scratchpad with the stack, the request, the one question the feature answers, any lesson above that applies, and any library cards that match (method § Library). Pass its path to every agent.
 4. **Fan out, only the lenses that apply, in ONE message (parallel, read-only).**
    - **product-owner** → stories, acceptance criteria as WHEN/THEN, cut list. Benchmark only if user-facing and novel.
    - **tech-lead** → approach anchored to real paths, directions table for any fork, build list with file ownership, risks.

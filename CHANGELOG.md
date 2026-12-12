@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- **Reference library.** The squad can use your own reference cards: short notes distilled from books or team standards, kept in `docs/squad/library/` (per repo) or `~/.claude/library/` (per user). Every phase loads one line per book. When a book's topics match the task, the orchestrator picks at most 3 cards and names them in the brief next to the lens that should read each one. The squad ships no cards and no book text. See "Reference library" in the README for the folder layout.
+- A finding that came from a card still needs `path:line` and the sequence of events that goes wrong, so a card cannot produce "consider X" findings.
+- Eval `plan-uses-library-cards`: with a sample library in the repo, the plan phase opens the matching cards and cites them (2 of 2 runs).
+
+### Measured
+
+- **Cards did not change what `verify` catches, on the bugs tested.** Two experiments planted six data bugs (overbooking race, double charge on retry, stale replica read, search index left with older data, double count after redelivery, job dropped on replica lag). Without cards the squad reported all of them in all 6 runs; with cards, the same. In runs with no agents, reading cards added about $0.06 to a $0.31 run, so those lanes skip the library. Numbers and limits are in `experiments/library-cards/README.md`.
+
 ## 0.5.0
 
 ### Changed
