@@ -1,0 +1,36 @@
+# Changelog
+
+## 0.4.0
+
+Requires Claude Code 2.1.323 or later.
+
+### Added
+
+- **Validated findings.** `verify` sends every Critical/High finding to one fresh `tech-lead` in validator mode, which tries to refute it. Refuted findings are dropped, unproven ones are marked, and a NO-GO needs a failing check or a confirmed blocker.
+- **Fast lane.** Every phase first asks whether the squad is needed. A trivial change gets one agent or none.
+- **Durable plans.** `plan` saves to `docs/squad/plans/<date>-<slug>.md` instead of a temp directory, and its reply carries the chosen direction, the Decisions, and the open questions.
+- **Lessons log.** A corrected mistake is captured as a regression test, or as one line in `docs/squad/lessons.md` that `plan`, `debug`, and `implement` read back.
+- **Sharper debug.** A named repro check, `git bisect` for regressions, a falsifiable prediction and a competing explanation per hypothesis, "a dirty tree is a suspect", and escalation after three failed fixes.
+- **Capped fix loop and baseline run.** `implement` takes a baseline test run before the first edit and stops after three fix rounds per failing check.
+- **Fable escalation.** `tech-lead` can be re-dispatched once per phase with `model: fable` for an unsettled design fork or a root cause that survived a debug pass. No agent pins `fable`.
+- **Browser check.** `verify` adds the Playwright run for frontend diffs when the repo has a Playwright config.
+- **`squad:verify-fanout` workflow.** The verify fan-out as a Workflow script, used when multi-agent workflows are opted into. Its merge and validation logic is tested in `tests/verify-fanout.test.mjs`.
+- **Eval cases.** Planted-bug catch, security dispatch on a small injectable diff, and root-cause proof without patching.
+
+### Changed
+
+- The four phases moved from `commands/` to `skills/<phase>/SKILL.md`. The slash names are unchanged.
+- `security-owasp` audits against OWASP Top 10 (2025) and runs `osv-scanner` when installed.
+- A small diff that is security-sensitive now still reaches `security-owasp`; the cost gate used to route it to the single reviewer only.
+- superpowers, code-review, feature-dev, and context7 are used when installed and have inline fallbacks otherwise. squad has no hard dependencies.
+- Acceptance criteria are written as WHEN/THEN, and an unknown that would change the goal is marked `[NEEDS CLARIFICATION]` instead of guessed.
+- `tester` starts without `CLAUDE.md` (`omitClaudeMd`); the brief carries the house rules.
+
+### Fixed
+
+- The plan eval graded the final message for a section that lives in the plan file, and its scaffold carried a stray uncommitted edit.
+- The `GO|NO-GO` grader matched any text containing "GO".
+
+## 0.3.0
+
+Studio-style phases, the shared `method` skill, the brief-by-path token model, and the first eval cases.

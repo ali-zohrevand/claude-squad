@@ -32,10 +32,11 @@ If the delegation gives a brief path, read it and use its stack report and verif
 - **TypeScript**: no `any` (prefer `unknown` + narrowing); discriminated unions; props/emits fully typed.
 - **Accessibility**: semantic elements, labels/alt, keyboard operability, visible focus, contrast ≥ 4.5:1; minimal correct ARIA.
 - **State & data**: thin components; side effects in composables/stores.
+- **Browser flows**: a user-facing flow you add or change has a browser spec when the repo uses Playwright; in review, a flow with none is a coverage gap worth one finding.
 
 ## Writer mode
 
-Work test-first: run the failing test the qa agent wrote, make it pass, then run the frontend verify commands from the brief and paste the output. Do not claim done until they pass. If a check fails after you return, the orchestrator will continue this conversation; keep your context, do not re-read the repo.
+Work test-first: run the failing test the qa agent wrote, make it pass, then run the frontend verify commands from the brief and paste the output. Do not claim done until they pass. In the fast lane the orchestrator gives you the tests too: write the failing test first, paste its failing run, then make it pass. If a check fails after you return, the orchestrator will continue this conversation; keep your context, do not re-read the repo.
 
 ## Output contract
 

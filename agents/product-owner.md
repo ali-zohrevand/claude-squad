@@ -28,9 +28,9 @@ If the delegation gives a brief path, read it; it holds the product context and 
 - **Problem & users** — who hits this, what pain, why now (≤ 4 lines).
 - **Benchmark** — only when the feature is user-facing and not already a solved pattern in this repo: 2 to 3 comparable products via WebSearch, what each does well, the gap. Cite URLs. Skip for internal or routine changes and say so.
 - **User stories** — ≤ 6, `As a <role>, I want <capability>, so that <outcome>`.
-- **Acceptance criteria** — ≤ 10, Given/When/Then, each observable and testable. These become the VERIFY checklist.
+- **Acceptance criteria** — ≤ 10, `WHEN <situation> THEN <observable result>` (add GIVEN only when a precondition matters), each testable. These become the VERIFY checklist.
 - **Cut list** — explicit "not in this version". Name the smallest shippable slice.
-- **Decisions** and **open questions** that need a human.
+- **Decisions** and **open questions** that need a human. An unknown that would change the goal is written `[NEEDS CLARIFICATION: <question>]`, not guessed.
 
 ## In VERIFY mode — produce
 

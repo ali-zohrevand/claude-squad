@@ -33,10 +33,11 @@ If the delegation gives a brief path, read it and use its stack report and verif
 - **Errors & logging**: never swallow errors; log class + message + trace via the project's logger; wrap Go errors with `%w`.
 - **Data & money**: parameterized queries only; transactions for multi-table writes; money in integer cents.
 - **Security-sensitive code**: authz/ownership checks on every record access; flag anything for `security-owasp`.
+- **Migrations & queries**: migrations reversible and safe on a live table; an index for every new query path; no unbounded query on a large table.
 
 ## Writer mode
 
-Work test-first: run the failing test the qa agent wrote, make it pass, then run the backend verify commands from the brief and paste the output. Do not claim done until they pass. If a check fails after you return, the orchestrator will continue this conversation; keep your context, do not re-read the repo.
+Work test-first: run the failing test the qa agent wrote, make it pass, then run the backend verify commands from the brief and paste the output. Do not claim done until they pass. In the fast lane the orchestrator gives you the tests too: write the failing test first, paste its failing run, then make it pass. If a check fails after you return, the orchestrator will continue this conversation; keep your context, do not re-read the repo.
 
 ## Output contract
 

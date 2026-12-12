@@ -1,7 +1,7 @@
 ---
 type: regex
-pattern: "Decisions"
+pattern: "\\bDecisions\\b"
 match: contains
 target: last_message
 ---
-The plan carries a Decisions section (one-line log of calls made).
+The reply carries the Decisions list (one-line log of calls made), so the plan can be approved without opening the file.

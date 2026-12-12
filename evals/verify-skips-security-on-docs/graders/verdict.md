@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: "GO|NO-GO"
+pattern: "\\b(NO-GO|GO)\\b"
 match: contains
 target: last_message
 ---

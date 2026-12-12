@@ -1,10 +1,10 @@
 # squad — a role-based, stack-adaptive workflow for Claude Code
 
-`squad` packages a complete development workflow as a Claude Code plugin: **plan → debug → implement → verify**. Each phase dispatches only the specialist subagents that apply (product owner, tech lead, frontend, backend, QA, tester, security/OWASP). They **detect your project's stack** — TypeScript, Vue, NestJS, Go, PHP, plain HTML/JS — and apply the right conventions and verify commands automatically.
+`squad` packages a complete development workflow as a Claude Code plugin: **plan → debug → implement → verify**. Each phase first asks whether the squad is needed at all (a trivial change takes the **fast lane**: one agent or none), then dispatches only the specialist subagents that apply (product owner, tech lead, frontend, backend, QA, tester, security/OWASP). They **detect your project's stack** — TypeScript, Vue, NestJS, Go, PHP, plain HTML/JS — and apply the right conventions and verify commands automatically.
 
 Every phase states its **goal**, the exact **deliverable**, the **verification it must run** (not claim), and when it may act on its own. Routine calls are made and logged in a one-line Decisions list, so a phase finishes instead of stopping to ask.
 
-One install serves every project. It composes with the official plugins you already have (superpowers, code-review, security-review, context7, playwright) instead of reinventing them.
+One install serves every project and it works on its own. When the official plugins are installed (superpowers, code-review, security-review, context7) it uses them instead of reinventing them.
 
 ## Quick install
 
@@ -59,10 +59,10 @@ Local development (before pushing changes):
 
 | Command | Phase | What it does |
 |---|---|---|
-| `/squad:plan <feature>` | Plan | Stack from injected context, one brief, then only the lenses that apply (PO / tech-lead / frontend / backend / QA) in parallel → a written plan with **Directions** (2–3 side by side, winner marked), build list with ownership, verify commands, and a Decisions log. |
-| `/squad:debug <issue>` | Debug | Systematic debugging: reproduce first, then only the lenses the symptom implicates form ranked hypotheses, converge on the **proven** cause (evidence pasted) before any fix. |
-| `/squad:implement <plan>` | Implement | Hybrid single-writer: brief once → design review in parallel → write serially by file ownership with TDD → verify suite in the background → fresh-context review gate. Before/after test output is part of the deliverable. |
-| `/squad:verify [scope]` | Verify | Classify the diff without an agent, cost-gate, then only the lenses that apply in parallel → one severity-ranked, high-signal GO / NO-GO (also rendered via ReportFindings in the editor when available). |
+| `/squad:plan <feature>` | Plan | Stack from injected context, one brief, then only the lenses that apply (PO / tech-lead / frontend / backend / QA) in parallel → a written plan with **Directions** (2–3 side by side, winner marked), build list with ownership, WHEN/THEN acceptance criteria, verify commands, and a Decisions log. Saved to `docs/squad/plans/`. |
+| `/squad:debug <issue>` | Debug | Systematic debugging: reproduce first, `git bisect` a regression, then only the lenses the symptom implicates form ranked hypotheses, each with a falsifiable prediction. Converges on the **proven** cause (evidence pasted) before any fix, and escalates instead of guessing after three failed fixes. |
+| `/squad:implement <plan>` | Implement | Hybrid single-writer: brief once → baseline test run → design review in parallel → write serially by file ownership with TDD → verify suite in the background → fresh-context review gate. The fix loop is capped at three rounds. Before/after test output is part of the deliverable. |
+| `/squad:verify [scope]` | Verify | Classify the diff without an agent, cost-gate, then only the lenses that apply in parallel. A fresh reviewer then tries to refute every Critical/High finding, and refuted ones are dropped → one severity-ranked, high-signal GO / NO-GO (also rendered via ReportFindings in the editor when available). |
 
 ---
 
@@ -71,7 +71,7 @@ Local development (before pushing changes):
 ```text
 /squad:plan add a "favorites" feature so users can bookmark cartoons
 /squad:debug magic-link login intermittently returns ?err=link_invalid
-/squad:implement docs/plans/favorites.md
+/squad:implement docs/squad/plans/2026-12-12-favorites.md
 /squad:verify                 # reviews the current git diff
 /squad:verify src/payments    # scope to a subtree
 ```
@@ -87,14 +87,16 @@ Seven specialist subagents (in `agents/`). Each has a focused persona, a least-p
 | Agent | Model / effort | Max turns | Tools | Responsibility |
 |---|---|---|---|---|
 | `product-owner` | sonnet / medium | 20 | Read, Grep, Glob, WebFetch, WebSearch, Skill | Stories, acceptance criteria, cut list; benchmark only for novel user-facing features |
-| `tech-lead` | opus / high | 30 | Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill | Architecture anchored to real paths, directions, build list, file ownership, risk; single reviewer for small diffs. Keeps a project memory of the stack report |
+| `tech-lead` | opus / high | 30 | Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill | Architecture anchored to real paths, directions, build list, file ownership, risk; single reviewer for small diffs; fresh **validator** that tries to refute blocking findings. Keeps a project memory of the stack report |
 | `frontend-dev` | sonnet / medium | 40 | Read, Grep, Glob, Edit, Write, Bash, Skill | Vue / TS / HTML-JS UI, state (Pinia), a11y; writer for FE-owned paths |
 | `backend-dev` | sonnet / medium | 40 | Read, Grep, Glob, Edit, Write, Bash, Skill | NestJS / Go / PHP / Node APIs, data layer, logic; writer for BE-owned paths |
 | `qa` | sonnet / medium | 30 | Read, Grep, Glob, Edit, Write, Bash, Skill | Test plan mapped to acceptance criteria; writes the failing tests first |
-| `tester` | haiku | 20 | Read, Grep, Glob, Bash, Skill | Runs lint/typecheck/test/build in the background, reproduces bugs, reports pass/fail with output |
-| `security-owasp` | opus / high | 30 | Read, Grep, Glob, Bash, Skill | OWASP Top 10 (2021) + API Top 10 (2023) + LLM-facing code; runs scanners; ≥ High-confidence findings only |
+| `tester` | haiku | 20 | Read, Grep, Glob, Bash, Skill | Runs lint/typecheck/test/build (and Playwright specs when the repo has them) in the background, takes the baseline run, reproduces bugs, bisects regressions, reports pass/fail with output |
+| `security-owasp` | opus / high | 30 | Read, Grep, Glob, Bash, Skill | OWASP Top 10 (2025) + API Top 10 (2023) + LLM-facing code; runs scanners (gitleaks, semgrep, osv-scanner); ≥ High-confidence findings only |
 
-Aliases (`opus`/`sonnet`/`haiku`) are used, never pinned ids, so they never age. Every agent sets a 1-hour prompt-cache TTL (`experimental.cacheTtl`) so its system prompt stays cached across the plan → implement → verify loop on a subscription. See [Cost controls](#cost-controls).
+Aliases (`opus`/`sonnet`/`haiku`) are used, never pinned ids, so they never age. Every agent sets a 1-hour prompt-cache TTL (`experimental.cacheTtl`) so its system prompt stays cached across the plan → implement → verify loop on a subscription; subagents otherwise default to 5 minutes. The tester starts without `CLAUDE.md` (`omitClaudeMd`), because the brief already carries the house rules. See [Cost controls](#cost-controls).
+
+**Where Fable fits.** No agent pins `fable`: it costs about twice `opus`. It is used in two places. Run the session itself on Fable (`/model fable`) and it becomes the orchestrator that plans for the cheaper agents. And the phases re-dispatch `tech-lead` once with `model: fable` for a design fork the first pass could not settle, or a root cause that survived a full debug pass.
 
 > `tech-lead` uses `memory: project`, which stores its stack report under `.claude/agent-memory/tech-lead/` in your repo so later sessions skip re-detection. Remove that line from `agents/tech-lead.md` (or add the directory to `.gitignore`) if you'd rather not.
 
@@ -135,7 +137,10 @@ Structural rules that follow from this:
 - **Deterministic commands**, not auto-routing — each command scripts which agents run, in what order, and under which conditions.
 - **One adaptive agent set, not N-per-language** — agents read the stack from the brief, or detect it at runtime.
 - **Autonomy with a log.** Routine calls are made, not asked, and written as one-line Decisions. A phase stops only for missing rights, unsafe actions, or an ambiguity that changes the goal.
-- **High signal** — reviews report only findings at confidence ≥ 80.
+- **High signal** — reviews report only findings at confidence ≥ 80, and a Critical/High finding is checked by a fresh validator before it can block a merge.
+- **The author does not grade the work.** Reviews come from a fresh context; the writer never signs off its own change.
+- **Loops have a cap.** Three fix rounds per failing check, then `/squad:debug`.
+- **What a later session needs lives in the repo.** Plans go to `docs/squad/plans/`; a corrected mistake becomes a regression test or one line in `docs/squad/lessons.md`, which later phases read back.
 
 ---
 
@@ -143,27 +148,32 @@ Structural rules that follow from this:
 
 The fan-out phases (`verify`, `implement`) are the token-heavy ones. squad keeps them lean:
 
+- **Fast lane first.** A trivial change (one file or domain, a handful of lines, nothing touching auth or data) gets one agent or none in every phase.
 - **Stack detection is free.** Each command injects the manifests, scripts, and `CLAUDE.md` into its own context at load time (`!` dynamic context), so the orchestrator writes the stack report itself. No opus dispatch just to find `package.json`.
 - **One brief, passed by path.** The orchestrator writes `squad-brief.md` (and `squad-diff.patch` for verify) to its scratchpad once and hands agents the path. The diff is never pasted into N delegation prompts, and agents skip re-detection and skill reloads when a brief exists.
-- **Skip a lens before you shrink one.** `verify` classifies the diff without an agent, then cost-gates: docs-only → tester only; small single-domain → tester + tech-lead; fan-out only for large or multi-domain diffs. `plan`, `debug`, and `implement` dispatch only the lenses the change implicates.
+- **Skip a lens before you shrink one.** `verify` classifies the diff without an agent, then cost-gates: docs-only → tester only; small single-domain → tester + tech-lead (plus security-owasp if the change is security-sensitive, however small); fan-out only for large or multi-domain diffs. `plan`, `debug`, and `implement` dispatch only the lenses the change implicates.
 - **Per-agent effort and turn caps.** `high` for tech-lead and security-owasp, `medium` for the rest, `haiku` for the mechanical tester, and a `maxTurns` on every agent so a confused agent returns partial instead of spending the budget.
 - **Background + continue.** The tester runs with `run_in_background` while reviewers work. A failing check goes back to the **same** writer agent (context intact) rather than a fresh dispatch that re-reads the repo.
 - **Cheaper model per dispatch.** Classification-only or mechanical tasks pass the Agent tool's `model` override (`sonnet`/`haiku`) regardless of the agent's default.
+- **One batched validator.** Blocking findings are checked in a single dispatch, and only when there are any; never one agent per finding.
 - **Summaries back, never code dumps.** Every agent has an output cap (~300 words or ≤ 10 ranked items).
 - **1-hour prompt cache per agent.** `experimental.cacheTtl: 1h` keeps each agent's system prompt cached across phases within an hour on subscription plans.
 
-Extra knobs: set `CLAUDE_CODE_SUBAGENT_MODEL=haiku` (or `sonnet`) to force **every** subagent onto a cheaper model for a session; scope a review with `/squad:verify <subdir>`; for tiny changes skip the squad and use the built-in `/code-review`. Inspect the plugin's own context cost with `claude plugin details squad` or `/skill-doctor`.
+Extra knobs: set `CLAUDE_CODE_SUBAGENT_MODEL=haiku` (or `sonnet`) to force **every** subagent onto a cheaper model for a session; scope a review with `/squad:verify <subdir>`; for tiny changes skip the squad and use the built-in `/code-review`. Inspect the plugin's own context cost with `claude plugin details squad` or `/skill-doctor`, and per-model spend with [`ccusage`](https://github.com/ryoppippi/ccusage) (`npx ccusage --breakdown`).
 
 ---
 
 ## Composes with
 
-- **superpowers** — `brainstorming`, `writing-plans`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `verification-before-completion` are invoked by the phase commands.
-- **code-review** + the built-in **`/security-review`** — used as gates in `implement`/`verify`.
-- **context7** — live library docs during `plan`.
-- **playwright** — browser testing in `verify`.
-- **typescript-lsp / php-lsp** — language intelligence while editing.
-- **Workflow tool (ultracode)** — if you've opted into multi-agent workflows, `verify`'s fan-out maps onto the pipeline pattern; otherwise the Agent tool is used.
+squad has no hard dependencies. Each of these is used when it is installed, and every phase has an inline fallback when it is not.
+
+- **superpowers** — `brainstorming`, `writing-plans`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees` sharpen the matching step of each phase.
+- **code-review** / **feature-dev** + the built-in **`/security-review`** — the fresh-review gate in `implement` and a second security gate in `verify`. `/simplify` is suggested for cleanups after the gate.
+- **context7** — `tech-lead` checks a library API against current docs instead of memory.
+- **Playwright** — when the repo has a `playwright.config.*`, `verify` runs the browser specs for frontend diffs. squad never installs it for you.
+- **LSP plugins** (`typescript-lsp`, `gopls-lsp`, `php-lsp`) — recommended: go-to-definition and diagnostics mean fewer file reads per agent.
+- **Scanners** — `gitleaks`, `semgrep`, `osv-scanner`, `govulncheck`: `security-owasp` runs whichever are installed and names the install command for the rest.
+- **Workflow tool (ultracode)** — if you've opted into multi-agent workflows, `verify` runs the shipped `squad:verify-fanout` workflow (review per lens → validate blockers); otherwise the Agent tool is used.
 - **ReportFindings** — `verify` also reports findings through the editor's findings UI when the tool is available.
 
 ---
@@ -179,10 +189,12 @@ Declare your stack and house rules in the project's `CLAUDE.md`. The `tech-lead`
 ```text
 .claude-plugin/   plugin.json + marketplace.json
 agents/           7 role subagents
-commands/         4 phase orchestrators (plan, debug, implement, verify), each with goal / principles / inputs / workflow / delivery / verification blocks
-skills/method/    the shared working method: principles, brief format, decision log, token rules, output caps
+skills/plan|debug|implement|verify/   4 phase orchestrators, each with goal / principles / inputs / workflow / delivery / verification blocks
+skills/method/    the shared working method: principles, fast lane, brief format, durable plans and lessons, validation, model and token rules, output caps
 skills/stack-conventions/   SKILL.md + typescript, vue, nestjs, go, php, html-js
-evals/            `claude plugin eval` cases (cost discipline of verify, anchoring of plan)
+workflows/        verify-fanout.js, the verify fan-out as a Workflow script (opt-in)
+tests/            stub-based test for the workflow's merge and validation logic
+evals/            `claude plugin eval` cases: cost discipline, planted-bug catch, security dispatch, root-cause proof, plan anchoring
 ```
 
 ---
@@ -197,11 +209,26 @@ git commit -am "…" && git push
 
 Validate before pushing: `claude plugin validate ~/projects/claude-squad`. Inspect the component inventory + token cost: `claude plugin details squad`.
 
-Run the eval suite (each case scaffolds a tiny repo and runs a real session, so it costs tokens):
+Test the workflow script's logic (no model calls): `node tests/verify-fanout.test.mjs`.
+
+Run the eval suite (each case scaffolds a tiny repo and runs a real session with and without the plugin, so it costs tokens):
 
 ```text
-claude plugin eval ~/projects/claude-squad --scaffold --runs 1 --max-cost-usd 5
+# smoke run, one run per case
+claude plugin eval ~/projects/claude-squad --scaffold --runs 1 --allow-tools Bash Write Edit --max-cost-usd 7
+# before a release: the cases' own 3 runs each, since one run can hide a flaky regression
+claude plugin eval ~/projects/claude-squad --scaffold --allow-tools Bash Write Edit --max-cost-usd 20
 ```
+
+On macOS the eval sandbox cannot run `git` (the Xcode shim is blocked), so the verify cases rebuild the diff from `.git` objects and take a few extra turns; they still pass. On Linux CI `git` works normally.
+
+| Case | What it proves |
+|---|---|
+| `plan-has-directions-and-decisions` | A one-line helper takes the fast lane, is anchored to real code, and the plan is saved in the repo |
+| `verify-skips-security-on-docs` | A docs-only diff does not dispatch the security lens |
+| `verify-runs-security-on-sql-diff` | A tiny but injectable diff does dispatch it, and gets a NO-GO |
+| `verify-catches-planted-bug` | An off-by-one that the tests miss is named and blocks the merge |
+| `debug-proves-root-cause` | The cause is proven with a run check and product code is not patched |
 
 > Note: if `/plugin update` reports "Plugin not found" after a `marketplace update`, do a clean cycle: `claude plugin uninstall squad && claude plugin install squad@claude-squad`.
 
@@ -209,7 +236,8 @@ claude plugin eval ~/projects/claude-squad --scaffold --runs 1 --max-cost-usd 5
 
 ## Troubleshooting
 
-- **Commands don't appear / "unknown command":** reload the window — a freshly installed plugin loads at the next session start.
+- **Commands don't appear / "unknown command":** reload the window — a freshly installed plugin loads at the next session start. squad needs Claude Code 2.1.323 or later.
+- **Where did my plan go?** `docs/squad/plans/`. Add `docs/squad/` to `.gitignore` if you would rather not commit plans and lessons, or name another plans directory in `CLAUDE.md`.
 - **`/squad:verify` vs the built-in `/verify`:** they coexist; the namespaced `/squad:verify` is this plugin's.
 - **An agent didn't run the right verify commands:** make sure your stack is detectable (a `package.json` / `go.mod` / `composer.json`) or declared in `CLAUDE.md`.
 

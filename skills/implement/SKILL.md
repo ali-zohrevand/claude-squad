@@ -1,0 +1,47 @@
+---
+name: implement
+description: IMPLEMENT phase — hybrid single-writer build. Brief once, a fast lane for trivial changes, design in parallel with only the lenses that apply, then write serially by file ownership with TDD, run the verify suite in the background, cap the fix loop, and gate on a fresh review before claiming done.
+argument-hint: <plan, task, or path to a plan file>
+---
+
+You are orchestrating the squad's **IMPLEMENT** phase for: **$ARGUMENTS**
+
+<goal>
+Working, verified code on a branch, with tests that failed before and pass after. Green verify output pasted, review clean. "Implemented, should work" is not the deliverable.
+</goal>
+
+<principles>
+Load `squad:method` once and follow it. **Never run two writer agents at once**; parallel writers corrupt shared files. Design fans out; writing is serial and partitioned by file ownership. Make routine calls yourself and log them under Decisions.
+</principles>
+
+<inputs>
+- Manifests present: !`ls package.json go.mod composer.json nest-cli.json phpstan.neon .golangci.yml 2>/dev/null | tr '\n' ' ' || true`
+- Scripts: !`node -e "try{console.log(Object.keys(require('./package.json').scripts||{}).join(' '))}catch(e){}" 2>/dev/null || true`
+- Branch / tree: !`git branch --show-current 2>/dev/null || echo '(not a git repo)'`, !`git status --short 2>/dev/null | wc -l | tr -d ' ' || echo '?'` changed files
+- House rules: !`head -40 CLAUDE.md 2>/dev/null || echo '(no CLAUDE.md)'`
+- Lessons from earlier phases: !`tail -15 docs/squad/lessons.md 2>/dev/null || echo '(none yet)'`
+</inputs>
+
+<workflow>
+1. **Brief.** If `$ARGUMENTS` is a plan file, read it. Write the stack report yourself from the signals above. Write `squad-brief.md` to your scratchpad: stack, verify commands, the agreed design, acceptance criteria (WHEN/THEN), a first draft of file ownership, and any lesson above that applies. Pass its path to every agent.
+2. **Fast lane.** If the change is trivial (one writer's domain, a handful of lines, no new interface, nothing touching auth or data): skip steps 3 and 5. The one owning writer writes the failing test and then the change; the agent building a small change also writes its test. Continue from step 7.
+3. **Ownership.** Dispatch **tech-lead** with the brief path to confirm the approach (reuse over new code) and return **non-overlapping file ownership** per writer plus an ordered build list. Skip this when the plan already carries ownership and a build list; a plan from `/squad:plan` does.
+4. **Workspace and baseline.** Work on a branch, never the default one. For anything non-trivial use a git worktree so the main checkout stays clean (`superpowers:using-git-worktrees` when installed, otherwise the native worktree tool or `git worktree add`). Before the first edit, dispatch **tester** in the background for a baseline run, so a failure that was already there is not blamed on this change.
+5. **Design review, only the lenses the change touches, in ONE message (parallel, read-only).** frontend-dev if UI; backend-dev if server/data; qa for test design; security-owasp **only** if auth, data access, input handling, secrets, or external/LLM calls are involved. For a single-domain task, one agent or none. Each returns a diff plan, not code. Fold it into the brief.
+6. **Write, serially, test-first.** Red, then green, then tidy (`superpowers:test-driven-development` when installed). One writer at a time, each told its owned paths and the brief path:
+   1. **qa** writes the failing tests and pastes the failing run.
+   2. **backend-dev** makes its tests pass in its owned paths.
+   3. **frontend-dev** makes its tests pass in its owned paths.
+   Wait for each to finish before the next starts. Keep changes minimal and matched to existing patterns.
+7. **Verify suite, capped fix loop.** Dispatch **tester** with `run_in_background` to run the full suite from the brief. While it runs, start step 8. On a failure, **continue the owning writer** (same agent, context intact) with the failing lines; do not start a fresh writer. **At most three fix rounds per failing check.** After the third, stop: report the failing output and what was tried, and hand off to `/squad:debug`. A fourth patch on a wrong model of the problem costs more than finding the cause.
+8. **Fresh review.** The writer does not grade its own work. Run a fresh-context review scoped to correctness and requirement gaps: `/code-review` (bugs only), or `feature-dev:code-reviewer` when installed, or **tech-lead** as single reviewer. Fix real findings via the owning writer; they count toward the three rounds. Cleanups are not a gate; suggest `/simplify` afterwards.
+9. **Capture the lesson.** If the fix loop or the review disproved something the plan assumed, append one line to `docs/squad/lessons.md` (format in `squad:method`).
+</workflow>
+
+<delivery>
+Report: files changed per writer · the failing-then-passing test output (before/after pair) · the verify table from tester, with failures that were already in the baseline marked as such · review result · fix rounds used · **Decisions** · what was left out and why. List only the checks that were actually run. Suggest `/squad:verify` for the multi-lens sign-off.
+</delivery>
+
+<verification>
+Run these; do not just claim them: the new tests fail before the change and pass after; the full verify suite is green with output pasted; the fresh review has no open correctness finding. Do not claim done until all three are true. If the fix loop hit its cap, say so plainly instead of claiming done.
+</verification>

@@ -1,6 +1,6 @@
 ---
 name: method
-description: The squad's shared working method — design principles, the brief file every phase writes once and passes by path, the one-line decision log, token rules, and output caps. Loaded once per phase by the orchestrator; agents follow it without reloading.
+description: The squad's shared working method — design principles, the fast lane, the brief file every phase writes once and passes by path, durable plans and lessons, finding validation, the one-line decision log, model and token rules, and output caps. Loaded once per phase by the orchestrator; agents follow it without reloading.
 user-invocable: false
 ---
 
@@ -17,14 +17,19 @@ Load this once at the start of a phase. Agents get the relevant parts inside the
 5. **Restraint is taste.** You can build anything, so cut whatever does not serve the outcome. Fewer files, fewer agents, fewer words.
 6. **Every claim has a source.** A finding has `path:line`. A pass/fail has command output. A number has where it came from, or it goes.
 7. **Run the checks; do not claim them.** Verification is executed, with output pasted, before anything is called done.
+8. **The author does not grade the work.** A review comes from a fresh context, and a blocking finding is checked by someone who did not raise it.
+
+## Fast lane
+
+Every phase starts by asking whether the squad is needed at all. A trivial change (one file or one domain, a handful of lines, a pattern the repo already has, nothing touching auth or data) takes the fast lane: the orchestrator does the thinking itself and dispatches one agent or none. Log the call under Decisions. When in doubt between the fast lane and a fan-out, take the fast lane and let verification catch what it missed; a wasted fan-out is never refunded.
 
 ## Autonomy
 
-Make routine creative and technical calls yourself. Log each one as a single line under **Decisions** in the phase output: `- <call made> — <why, 10 words>`. Stop and ask only for: missing rights (external services, secrets), unsafe or destructive actions, or an ambiguity that changes the goal.
+Make routine creative and technical calls yourself. Log each one as a single line under **Decisions** in the phase output: `- <call made> — <why, 10 words>`. Stop and ask only for: missing rights (external services, secrets), unsafe or destructive actions, or an ambiguity that changes the goal. Such an ambiguity is written as `[NEEDS CLARIFICATION: <question>]`, never guessed.
 
 ## The brief (write once, pass by path)
 
-Before fanning out, write ONE file, `squad-brief.md`, to your scratchpad directory (fall back to `/tmp/squad-brief.md`). Pass its absolute path to every agent plus a 3-line summary of what that agent must do. Never paste the diff or the design into N delegation prompts; each paste is paid again in your own context.
+Before fanning out, write ONE file, `squad-brief.md`, to your scratchpad directory (fall back to `/tmp/squad-brief.md`). Pass its absolute path to every agent. Never paste the diff or the design into N delegation prompts; each paste is paid again in your own context.
 
 ```markdown
 # Brief — <phase> — <one-line task>
@@ -34,19 +39,43 @@ Before fanning out, write ONE file, `squad-brief.md`, to your scratchpad directo
 <files/areas touched; for verify: `git diff --stat` and the diff itself, or a path to it>
 ## Design / ownership        (implement only)
 <agreed approach; owned paths per writer>
-## Acceptance criteria        (when they exist)
+## Acceptance criteria        (when they exist; WHEN <situation> THEN <observable result>)
+## Lessons that apply         (from docs/squad/lessons.md)
 ## Decisions
 - ...
 ```
 
-Agents: if a brief path is given, read it and skip stack detection and skill loading. Only re-detect when there is no brief.
+Each delegation is the brief path plus four short lines: the **objective**, the **output format**, which **tools or commands** to use, and the **boundary** (read-only, or the owned paths). Agents: if a brief path is given, read it and skip stack detection and skill loading. Only re-detect when there is no brief.
+
+## Durable artifacts (what outlives the session)
+
+The scratchpad is for the brief and the diff. Anything a later session needs goes in the repo:
+
+- **Plans** → `docs/squad/plans/<YYYY-MM-DD>-<slug>.md` (or the plans directory `CLAUDE.md` names).
+- **Lessons** → `docs/squad/lessons.md`, one line each, appended only when a check or a reviewer disproved something the squad believed:
+  `- <YYYY-MM-DD> · <area> · <what is true, as a rule to follow> · <evidence: test name, path:line, or commit>`
+  Capture a lesson in its cheapest durable form first: a regression test, then a lint rule, then this file. Plan, debug, and implement read the last lines back at load. Never write to the user's `CLAUDE.md`; propose the line instead.
+
+## Validating findings
+
+A Critical or High finding blocks a merge, so it is checked before it is reported. One fresh reviewer takes the whole list in one dispatch and tries to refute each finding against the code: CONFIRMED (with the proving line), REFUTED (dropped), or UNPROVEN (kept, marked unconfirmed). Validate in one batch, never one agent per finding. Medium findings are reported as raised.
+
+## Loops have a cap
+
+A failing check goes back to its owning writer at most three times. After the third round the problem is the model of the system, not the patch: stop, report what was tried, and move to `/squad:debug`.
+
+## Models
+
+Agents pin a tier by alias: `opus` for design, review, and security; `sonnet` for writers; `haiku` for the mechanical tester. Change tier per dispatch, not in the agent file:
+
+- **Down** — pass the Agent tool's `model` override (`sonnet`, or `haiku` for mechanical tasks) when the task is sorting, listing, or running commands.
+- **Up** — re-dispatch **tech-lead** with `model: fable` for a design fork the first pass could not settle, or a root cause that survived a full debug pass. One escalation per phase; it costs about twice an opus dispatch.
 
 ## Token rules
 
 - **Skip a lens before you shrink one.** The cheapest agent is the one not dispatched.
-- **Stack signals come from the command's injected context** (manifests, `CLAUDE.md`), not from an opus dispatch. Dispatch `tech-lead` for design, never for detection alone.
-- **Classification-only work runs on a cheaper model.** Pass the Agent tool's `model` override (`sonnet`, or `haiku` for mechanical tasks) when the task is sorting, listing, or running commands.
-- **Continue, don't re-dispatch.** To send a follow-up to an agent that already has the context (a failing check back to its writer, a question to a reviewer), continue that same agent instead of starting a fresh one that re-reads the repo.
+- **Stack signals come from the phase's injected context** (manifests, `CLAUDE.md`), not from an opus dispatch. Dispatch `tech-lead` for design, never for detection alone.
+- **Continue, don't re-dispatch.** To send a follow-up to an agent that already has the context (a failing check back to its writer, a question to a reviewer), continue that same agent instead of starting a fresh one that re-reads the repo. The exceptions are a validator and a model escalation, which need a fresh context by design.
 - **Mechanical work runs in the background.** Start `tester` with `run_in_background` and collect it at consolidation; review lenses run meanwhile.
 - **Summaries back, never code dumps.** Each agent returns at most ~300 words or 10 ranked items unless the orchestrator asks for more.
 - **Agents have `maxTurns`.** A partial return is a signal to narrow the ask, not to raise the cap.
@@ -55,7 +84,7 @@ Agents: if a brief path is given, read it and skip stack detection and skill loa
 
 | Agent | Returns |
 |---|---|
-| tech-lead | stack report (≤ 12 lines), recommended approach, ordered build list, ≤ 3 risks |
+| tech-lead | stack report (≤ 12 lines), recommended approach, ordered build list, ≤ 3 risks; as validator, one verdict per finding |
 | product-owner | one-line scope, ≤ 6 stories, ≤ 10 acceptance criteria, cut list |
 | frontend-dev / backend-dev | diff plan as a table (file, change, why), ≤ 3 risks; in writer mode the verify output |
 | qa | test plan table, ≤ 12 cases; in writer mode the run output |
