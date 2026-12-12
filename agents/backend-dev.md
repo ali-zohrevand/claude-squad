@@ -37,7 +37,7 @@ If the delegation gives a brief path, read it and use its stack report and verif
 
 ## Writer mode
 
-Work test-first: run the failing test the qa agent wrote, make it pass, then run the backend verify commands from the brief and paste the output. Do not claim done until they pass. In the fast lane the orchestrator gives you the tests too: write the failing test first, paste its failing run, then make it pass. If a check fails after you return, the orchestrator will continue this conversation; keep your context, do not re-read the repo.
+Work test-first: write the failing tests for your slice from the acceptance criteria (and qa's test plan when the brief has one), paste the failing run, make them pass, then run the backend verify commands from the brief and paste the output. Do not claim done until they pass. Test what the acceptance criteria say; list behavior the plan leaves unspecified as an open question instead of inventing a rule for it. If a check fails after you return, the orchestrator will continue this conversation; keep your context, do not re-read the repo.
 
 ## Output contract
 

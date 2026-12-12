@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+### Changed
+
+- **Writers own their tests.** In `/squad:implement`, `backend-dev` and `frontend-dev` write the failing tests for their own slice, then make them pass. `qa` designs the test plan and writes only the tests for acceptance criteria that cross slices. Measured in `experiments/qa-split/`: the same hidden-acceptance and planted-bug scores (13/13 and 13/13 in every run), about 20% cheaper, closer to the plan.
+- Tests cover what the acceptance criteria say; behavior the plan leaves unspecified becomes an open question instead of a test.
+
+### Fixed
+
+- **`squad:verify-fanout` workflow, found by its first end-to-end run.** Lenses cited the line number inside the patch file instead of the source file, so one bug raised by two lenses looked like two bugs, and the validator "refuted" real duplicates for the wrong line. Lenses now cite source lines, and the validator can return DUPLICATE (merged into the original, lenses credited) or CONFIRMED with a corrected line. Same rule in `/squad:verify` and the tech-lead validator mode.
+
 ## 0.4.0
 
 Requires Claude Code 2.1.323 or later.

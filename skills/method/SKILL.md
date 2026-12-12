@@ -17,7 +17,7 @@ Load this once at the start of a phase. Agents get the relevant parts inside the
 5. **Restraint is taste.** You can build anything, so cut whatever does not serve the outcome. Fewer files, fewer agents, fewer words.
 6. **Every claim has a source.** A finding has `path:line`. A pass/fail has command output. A number has where it came from, or it goes.
 7. **Run the checks; do not claim them.** Verification is executed, with output pasted, before anything is called done.
-8. **The author does not grade the work.** A review comes from a fresh context, and a blocking finding is checked by someone who did not raise it.
+8. **The author does not grade the work.** A review comes from a fresh context, and a blocking finding is checked by someone who did not raise it. Writing tests is not grading: the agent that builds a slice writes its tests, because it already holds the context.
 
 ## Fast lane
 
@@ -87,6 +87,6 @@ Agents pin a tier by alias: `opus` for design, review, and security; `sonnet` fo
 | tech-lead | stack report (≤ 12 lines), recommended approach, ordered build list, ≤ 3 risks; as validator, one verdict per finding |
 | product-owner | one-line scope, ≤ 6 stories, ≤ 10 acceptance criteria, cut list |
 | frontend-dev / backend-dev | diff plan as a table (file, change, why), ≤ 3 risks; in writer mode the verify output |
-| qa | test plan table, ≤ 12 cases; in writer mode the run output |
+| qa | test plan table, ≤ 12 cases; in writer mode (cross-slice tests only) the run output |
 | tester | check table, PASS/FAIL per command, failing lines only |
 | security-owasp | ≤ 8 findings, each with severity, `path:line`, attack path, fix; or "clean" |

@@ -136,4 +136,38 @@ await assert.rejects(() => execute({}, () => null), /briefPath and args.diffPath
   assert.deepEqual(result.lensesRun, ['tech-lead'])
 }
 
-console.log('verify-fanout: 7 scenarios passed')
+// 8. A duplicate is merged into the finding it repeats (lenses credited, not counted
+//    as refuted), and a wrong line on a real defect is corrected, not refuted.
+{
+  const { result, calls } = await execute({ ...base, lenses: ['tech-lead', 'qa'] }, (o) => {
+    if (o.label === 'tester') return greenChecks
+    if (o.label === 'review:tech-lead') return { findings: [finding({ line: 10 })] }
+    if (o.label === 'review:qa') return { findings: [finding({ line: 31 }), finding({ line: 99, summary: 'real, wrong line' })] }
+    if (o.label === 'validate')
+      return {
+        verdicts: [
+          { id: 1, verdict: 'CONFIRMED', evidence: 'src/a.ts:10' },
+          { id: 2, verdict: 'DUPLICATE', duplicateOf: 1, evidence: 'same defect as 1' },
+          { id: 3, verdict: 'CONFIRMED', line: 12, evidence: 'src/a.ts:12' },
+        ],
+      }
+  })
+  assert.equal(result.findings.length, 2)
+  assert.deepEqual(result.findings[0].lenses, ['tech-lead', 'qa'])
+  assert.equal(result.findings[1].line, 12)
+  assert.equal(result.dropped.length, 0)
+  assert.ok(calls.find((c) => c.opts.label === 'review:qa').prompt.includes('never its line number inside the patch file'))
+}
+
+// 9. A duplicate that points at a finding not in the list is kept as unproven.
+{
+  const { result } = await execute({ ...base }, (o) => {
+    if (o.label === 'tester') return greenChecks
+    if (o.label === 'validate') return { verdicts: [{ id: 1, verdict: 'DUPLICATE', duplicateOf: 7, evidence: '?' }] }
+    return { findings: [finding({})] }
+  })
+  assert.equal(result.findings[0].verdict, 'UNPROVEN')
+  assert.equal(result.blocking, false)
+}
+
+console.log('verify-fanout: 9 scenarios passed')

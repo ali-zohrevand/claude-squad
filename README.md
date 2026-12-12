@@ -61,7 +61,7 @@ Local development (before pushing changes):
 |---|---|---|
 | `/squad:plan <feature>` | Plan | Stack from injected context, one brief, then only the lenses that apply (PO / tech-lead / frontend / backend / QA) in parallel → a written plan with **Directions** (2–3 side by side, winner marked), build list with ownership, WHEN/THEN acceptance criteria, verify commands, and a Decisions log. Saved to `docs/squad/plans/`. |
 | `/squad:debug <issue>` | Debug | Systematic debugging: reproduce first, `git bisect` a regression, then only the lenses the symptom implicates form ranked hypotheses, each with a falsifiable prediction. Converges on the **proven** cause (evidence pasted) before any fix, and escalates instead of guessing after three failed fixes. |
-| `/squad:implement <plan>` | Implement | Hybrid single-writer: brief once → baseline test run → design review in parallel → write serially by file ownership with TDD → verify suite in the background → fresh-context review gate. The fix loop is capped at three rounds. Before/after test output is part of the deliverable. |
+| `/squad:implement <plan>` | Implement | Hybrid single-writer: brief once → baseline test run → design review in parallel → write serially by file ownership, each writer test-first on its own slice → verify suite in the background → fresh-context review gate. The fix loop is capped at three rounds. Before/after test output is part of the deliverable. |
 | `/squad:verify [scope]` | Verify | Classify the diff without an agent, cost-gate, then only the lenses that apply in parallel. A fresh reviewer then tries to refute every Critical/High finding, and refuted ones are dropped → one severity-ranked, high-signal GO / NO-GO (also rendered via ReportFindings in the editor when available). |
 
 ---
@@ -90,7 +90,7 @@ Seven specialist subagents (in `agents/`). Each has a focused persona, a least-p
 | `tech-lead` | opus / high | 30 | Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill | Architecture anchored to real paths, directions, build list, file ownership, risk; single reviewer for small diffs; fresh **validator** that tries to refute blocking findings. Keeps a project memory of the stack report |
 | `frontend-dev` | sonnet / medium | 40 | Read, Grep, Glob, Edit, Write, Bash, Skill | Vue / TS / HTML-JS UI, state (Pinia), a11y; writer for FE-owned paths |
 | `backend-dev` | sonnet / medium | 40 | Read, Grep, Glob, Edit, Write, Bash, Skill | NestJS / Go / PHP / Node APIs, data layer, logic; writer for BE-owned paths |
-| `qa` | sonnet / medium | 30 | Read, Grep, Glob, Edit, Write, Bash, Skill | Test plan mapped to acceptance criteria; writes the failing tests first |
+| `qa` | sonnet / medium | 30 | Read, Grep, Glob, Edit, Write, Bash, Skill | Test plan mapped to acceptance criteria; writes the end-to-end tests for criteria that cross slices. The writers test their own slices ([why](experiments/qa-split/README.md)) |
 | `tester` | haiku | 20 | Read, Grep, Glob, Bash, Skill | Runs lint/typecheck/test/build (and Playwright specs when the repo has them) in the background, takes the baseline run, reproduces bugs, bisects regressions, reports pass/fail with output |
 | `security-owasp` | opus / high | 30 | Read, Grep, Glob, Bash, Skill | OWASP Top 10 (2025) + API Top 10 (2023) + LLM-facing code; runs scanners (gitleaks, semgrep, osv-scanner); ≥ High-confidence findings only |
 
@@ -194,6 +194,7 @@ skills/method/    the shared working method: principles, fast lane, brief format
 skills/stack-conventions/   SKILL.md + typescript, vue, nestjs, go, php, html-js
 workflows/        verify-fanout.js, the verify fan-out as a Workflow script (opt-in)
 tests/            stub-based test for the workflow's merge and validation logic
+experiments/      measured design decisions (qa-split: who writes the tests), with their scorer and raw numbers
 evals/            `claude plugin eval` cases: cost discipline, planted-bug catch, security dispatch, root-cause proof, plan anchoring
 ```
 

@@ -87,8 +87,10 @@ const VERDICTS_SCHEMA = {
         type: 'object',
         properties: {
           id: { type: 'integer' },
-          verdict: { type: 'string', enum: ['CONFIRMED', 'REFUTED', 'UNPROVEN'] },
+          verdict: { type: 'string', enum: ['CONFIRMED', 'REFUTED', 'UNPROVEN', 'DUPLICATE'] },
           evidence: { type: 'string' },
+          line: { type: 'integer' },
+          duplicateOf: { type: 'integer' },
         },
         required: ['id', 'verdict', 'evidence'],
       },
@@ -115,7 +117,7 @@ const reviewPrompt = (lens) =>
     `Diff: ${diffPath}`,
     'Output: findings only, at most 8, each with severity, path, line, summary, why it matters, a concrete fix, and your confidence 0-100. An empty list means clean.',
     'Tools: read the brief first, then the diff, then only the code you need around a cited line.',
-    'Boundary: read-only. Every finding cites a line that exists in the diff.',
+    'Boundary: read-only. Every finding cites a changed line by its path and its line number in the source file, never its line number inside the patch file.',
   ].join('\n')
 
 const testerPrompt = [
@@ -188,7 +190,8 @@ if (blockers.length) {
       `Diff: ${diffPath}`,
       'Findings:',
       list,
-      'Output: one verdict per finding id: CONFIRMED (quote the path:line that proves it), REFUTED (what actually happens), or UNPROVEN (what evidence is missing).',
+      'Output: one verdict per finding id: CONFIRMED (quote the path:line that proves it), REFUTED (what actually happens), UNPROVEN (what evidence is missing), or DUPLICATE (the same defect as another finding in this list; set duplicateOf to that finding id).',
+      'A wrong line number is not a refutation: if the defect is real but cited at the wrong line, return CONFIRMED and set line to the correct source line.',
       'Tools: open each cited line and trace the claimed path end to end in the code.',
       'Boundary: read-only.',
     ].join('\n'),
@@ -200,12 +203,26 @@ if (blockers.length) {
     const v = byId.get(f.id)
     f.verdict = v ? v.verdict : 'UNPROVEN'
     f.evidence = v ? v.evidence : 'validator returned no verdict for this finding'
+    if (v && v.verdict === 'CONFIRMED' && Number.isInteger(v.line)) f.line = v.line
+    if (v && v.verdict === 'DUPLICATE') {
+      const original = findings.find((o) => o.id === v.duplicateOf && o.id !== f.id)
+      if (original) {
+        // Same defect raised twice: keep one finding, credit both sets of lenses.
+        for (const l of f.lenses) if (!original.lenses.includes(l)) original.lenses.push(l)
+        f.mergedInto = original.id
+      } else {
+        f.verdict = 'UNPROVEN'
+        f.evidence = 'validator called this a duplicate of a finding that is not in the list'
+      }
+    }
   }
   for (const f of blockers.filter((b) => b.verdict === 'REFUTED')) dropped.push(f)
   if (dropped.length) log(`Validation refuted ${dropped.length} of ${blockers.length} blocking finding(s)`)
+  const merged = blockers.filter((b) => b.mergedInto).length
+  if (merged) log(`Merged ${merged} duplicate finding(s) into the finding they repeat`)
 }
 
-const kept = findings.filter((f) => f.verdict !== 'REFUTED')
+const kept = findings.filter((f) => f.verdict !== 'REFUTED' && !f.mergedInto)
 const checks = (checksResult && checksResult.checks) || []
 const failingChecks = checks.filter((c) => c.status === 'FAIL')
 const confirmedBlockers = kept.filter((f) => f.verdict === 'CONFIRMED')

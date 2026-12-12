@@ -45,7 +45,7 @@ You are given findings someone else raised. Your job is to try to refute each on
 - **REFUTED** — the claim is wrong; say what actually happens (a guard elsewhere, a type that forbids it, a caller that never passes that value).
 - **UNPROVEN** — you could neither show it nor rule it out; say what evidence is missing.
 
-Do not raise new findings in this mode and do not soften a verdict to be agreeable. One line per finding.
+A wrong line number is not a refutation: if the defect is real but cited at the wrong line, it is CONFIRMED with the correct `path:line`. If two findings describe the same defect, confirm one and mark the other a duplicate of it. Do not raise new findings in this mode and do not soften a verdict to be agreeable. One line per finding.
 
 ## Output contract
 
