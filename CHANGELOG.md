@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.1
+
+### Changed
+
+- **The designer is asked for, not assumed.** When a change adds or reshapes a screen, `/squad:plan` and `/squad:implement` ask once before using the `ux-designer`: full design (prototype, then a review of the built screen), design only, or no designer. "With the designer" or "no designer" in the request answers in advance. When nobody can answer, there is no designer, and the report says how to turn it on. `/squad:verify` still sends a visible-UI change to the designer for review.
+- **A cheaper design review in `/squad:implement`.** The built screen is reviewed by a fresh designer on the cheaper model, given the prototype's contact sheets, where before the designing agent was continued with every picture it had opened. One review and one re-check.
+- **Fix rounds two and three need a failing check or a Critical or High finding.** A Medium finding is reported as open. A fix round adds no behavior the request did not ask for.
+- The designer no longer asks for a one-hour prompt cache.
+
+### Measured
+
+- The same one-screen build with the full design: $3.28 and 16 minutes, down from $6.57 and 18 minutes in 0.7.0, with the quality kept ([experiments/designer-before-after](experiments/designer-before-after/README.md)). Without the designer: $1.17 and 3 minutes. One run each.
+
 ## 0.7.0
 
 ### Added

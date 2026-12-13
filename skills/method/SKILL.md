@@ -70,6 +70,20 @@ The scratchpad is for the brief and the diff. Anything a later session needs goe
   `- <YYYY-MM-DD> · <area> · <what is true, as a rule to follow> · <evidence: test name, path:line, or commit>`
   Capture a lesson in its cheapest durable form first: a regression test, then a lint rule, then this file. Plan, debug, and implement read the last lines back at load. Never write to the user's `CLAUDE.md`; propose the line instead.
 
+## The designer is asked for, not assumed
+
+The `ux-designer` makes a screen better, and it costs money and minutes, so the user decides. When a change adds or reshapes a screen or flow, and neither the request nor the plan already says ("with the designer", "design it properly", "no designer", "keep it plain"), ask once with AskUserQuestion before any agent is dispatched:
+
+- **Full design.** The designer builds a prototype and checks it, the writer builds to it, and the designer reviews the built screen. The best result. In the one measured build it added about $2 and 10 minutes to a one-screen change.
+- **Design only.** The prototype and the spec, with no review of the build. About $1.20 and 4 minutes for the design.
+- **No designer.** The writer builds from the request and `squad:design-conventions`. Nothing added; expect a screen that is correct and plain.
+
+In `/squad:plan` there is no build to review, so the question has two answers: design it, or not.
+
+When nobody can answer (a headless run, or the user said not to ask), take **No designer**, and write this under Decisions: "No designer was used. Add 'with the designer' to the request for a designed screen." Once an option is chosen, do not change it yourself.
+
+Keeping it cheap: the design runs on the agent's own model. In `/squad:implement` the review of the built screen is a fresh `ux-designer` with the Agent tool's `model: sonnet` override, never the agent that designed, because that one carries every picture it opened into each later turn. One review and one re-check.
+
 ## Validating findings
 
 A Critical or High finding blocks a merge, so it is checked before it is reported. One fresh reviewer takes the whole list in one dispatch and tries to refute each finding against the code: CONFIRMED (with the proving line), REFUTED (dropped), or UNPROVEN (kept, marked unconfirmed). Validate in one batch, never one agent per finding. Medium findings are reported as raised.

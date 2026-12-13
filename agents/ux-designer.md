@@ -5,8 +5,6 @@ tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 model: opus
 effort: high
 maxTurns: 60
-experimental:
-  cacheTtl: 1h
 color: pink
 ---
 

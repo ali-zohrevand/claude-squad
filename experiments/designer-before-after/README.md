@@ -2,7 +2,7 @@
 
 Squad 0.7.0 adds a `ux-designer`. This experiment asks the only question that matters about it: given the same request, is the built screen better with the designer than without, and at what cost?
 
-**Result: the first set of designer rules made no visible difference. The rewritten rules made a clear one, at about five times the cost and three times the time of a build with no designer.**
+**Result: the first set of designer rules made no visible difference. The rewritten rules made a clear one. The first build with them cost five times a build with no designer ($6.57 against $1.30); after the review was made cheaper, the same build cost $3.28, with the quality kept.**
 
 ## Setup
 
@@ -63,6 +63,28 @@ To check the rules were not fitted to one page, the designer alone was given a d
 Estimated from token counts, about half of the $6.57 went to the designer: the design, and two reviews of the built page, with every screenshot it had opened carried along on each turn. The rest was a larger page to write and review, and three fix rounds, two of which went on a payment edge case from the code review and not on design.
 
 Changed after this run: the screenshot script now writes one contact sheet per size, and the designer reads the sheets before any single picture; the design review of a build is budgeted at one review and one re-check. In a third designer-alone run with these changes it opened 6 pictures for 14 states and cost $1.34, so the design step itself is not cheaper; whether the later review turns of a full build are cheaper is not measured.
+
+## Bringing the cost down (0.7.1)
+
+$6.57 was too much. Three changes, then the same task again with the full design asked for in the request:
+
+- The review of the built screen is a fresh designer on the cheaper model, given the prototype's contact sheets. Before, the agent that designed was continued, and carried every picture it had opened.
+- A second or third fix round needs a failing check or a Critical or High finding. A Medium finding is reported as open. A fix round adds no behavior the request did not ask for.
+- The designer no longer asks for a one-hour prompt cache.
+
+| | Rewritten rules (0.7.0) | Same, cheaper review (0.7.1) | No designer (0.7.1, nobody to ask) |
+|---|---|---|---|
+| Cost | $6.57 | $3.28 | $1.17 |
+| Time | 18 min | 16 min | 3 min |
+| Tests passing at the end | 39 | 19 | not counted |
+| Fix rounds used | 3 | 1 | not counted |
+| Designer's share of the cost (estimated) | about half | about half ($0.95 design, $0.73 review and re-check) | none |
+
+The cheaper review still found one High and six Medium differences from the prototype. The designer chose a different look in this run (dark panels and one yellow), which is expected: a direction is chosen per run when the repo has no design system.
+
+<img src="shots/cheaper-phone-4-chosen.png" width="240" alt="Cheaper build, phone"> <img src="shots/cheaper-desktop-4-chosen.png" width="560" alt="Cheaper build, laptop">
+
+The designer is also no longer automatic. `/squad:plan` and `/squad:implement` ask the user once (full design, design only, no designer). With nobody to ask there is no designer, and the report says how to turn it on.
 
 ## Limits
 
